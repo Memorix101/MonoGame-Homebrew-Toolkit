@@ -6,6 +6,7 @@ per system. Supported are Dreamcast, Wii and PSP. Platforms can be extended.
 
 <p align="center">
   <img src="docs/images/monogame_retro_build_pipeline.svg" width="75%"> 
+  <img src="docs/images/deecy.png" width="75%"> 
 </p>
 
 
