@@ -1,0 +1,25 @@
+# Members the IL2C runtime provides that are not declared as functions in its headers
+# (macros, or emitted by the translator itself). Everything declared in the headers is read
+# from runtime/third_party/il2c/include by mgrtscan --manifest-headers.
+M:System.Object.#ctor
+M:System.ValueType.#ctor
+M:System.Enum.#ctor
+M:System.Array.#ctor
+T:System.Void
+M:System.IDisposable.Dispose   # interface method; the runtime has the interface type
+
+# Arrays: mgrtlink (MdArrays.cs) maps these System.Array members to ldlen for vectors and to
+# MgrtArray2/MgrtArray3 for multidimensional arrays.
+P:System.Array.Length
+P:System.Array.LongLength
+P:System.Array.Rank
+M:System.Array.GetLength(System.Int32)
+M:System.Array.GetUpperBound(System.Int32)
+M:System.Array.GetLowerBound(System.Int32)
+
+# foreach over a string: the C# compiler emits a loop over get_Chars/get_Length, so the
+# enumerator the source names is never called.
+M:System.String.GetEnumerator
+T:System.CharEnumerator
+M:System.CharEnumerator.MoveNext
+P:System.CharEnumerator.Current

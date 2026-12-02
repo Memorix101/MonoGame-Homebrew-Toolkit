@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The XNA API surface of the MonoGame Retro Toolkit (Microsoft.Xna.Framework.*), with the
+       names and signatures of MonoGame 3.5. Hardware access goes through P/Invoke into the
+       runtime core (runtime/core). mgrtlink links the parts a game uses into the game. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>Mgrt.Framework</AssemblyName>
+    <RootNamespace>Microsoft.Xna.Framework</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+</Project>

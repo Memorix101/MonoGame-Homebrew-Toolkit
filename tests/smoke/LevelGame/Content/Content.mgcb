@@ -1,0 +1,19 @@
+#----------------------------- Global Properties ----------------------------#
+
+/outputDir:bin/$(Platform)
+/intermediateDir:obj/$(Platform)
+/platform:DesktopGL
+/config:
+/profile:Reach
+/compress:False
+
+#-------------------------------- References --------------------------------#
+
+/reference:../../../../build/games/level/pipeline/bin/LevelPipeline.dll
+
+#---------------------------------- Content ---------------------------------#
+
+#begin Levels/level1.lvl
+/importer:LevelImporter
+/processor:LevelProcessor
+/build:Levels/level1.lvl

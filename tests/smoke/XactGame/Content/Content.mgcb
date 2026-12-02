@@ -1,0 +1,11 @@
+#----------------------------- Global Properties ----------------------------#
+
+/platform:DesktopGL
+/profile:Reach
+
+#---------------------------------- Content ---------------------------------#
+
+#begin Audio/SpaceWar.xap
+/importer:XactImporter
+/processor:XactProcessor
+/build:../../../../games/XNAGameStudio/Samples/Spacewar_4_0/Content/Audio/SpaceWar.xap;Audio/SpaceWar.xap

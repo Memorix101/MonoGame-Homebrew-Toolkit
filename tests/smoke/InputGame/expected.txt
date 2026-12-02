@@ -1,0 +1,11 @@
+input: pad False Unknown A=False Back=False RightX=False LT=False rumble=False
+input: pads 4, pad 7 False
+input: frame 6 mouse 10,20 Released Released Released wheel 0
+input: frame 11 mouse 10,20 Pressed Released Released wheel 0
+input: frame 11 vibration on False
+input: frame 14 mouse 399,299 Released Released Pressed wheel 240
+input: frame 14 vibration off False
+input: frame 16 mouse 399,299 Released Released Released wheel 240
+input: SetPosition 123,45 -> {X:123 Y:45}
+input: frame 31 mouse 123,45 Released Released Released wheel 240
+input: frame 41 mouse -3,350 Released Pressed Released wheel 240

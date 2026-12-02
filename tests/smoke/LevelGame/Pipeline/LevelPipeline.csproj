@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The level test's pipeline extension (tests/smoke/LevelGame); built against MonoGame 3.8.1's
+       pipeline by tools/gameproj/pipelineproj.py, like any game's. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>LevelPipeline</AssemblyName>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Conformance test of saving (File, streams, IsolatedStorage, XNA Storage). Built twice from the same source:
+         -p:Reference=MonoGame   against MonoGame 3.5's MonoGame.Framework.dll, run on .NET (the reference)
+         (default)               against framework/xna, translated by the runtime pipeline
+       The outputs must be identical (make conformance). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <!-- MonoGame 3.5's StorageDevice uses delegate BeginInvoke, which .NET Core does not have:
+       the reference prints what XNA's StorageContainer gives (REFERENCE). -->
+  <PropertyGroup Condition="'$(Reference)' == 'MonoGame'">
+    <DefineConstants>$(DefineConstants);REFERENCE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Reference)' == 'MonoGame'">
+    <Reference Include="MonoGame.Framework">
+      <HintPath>../../../games/MonoGame_2DPlatformer/Libs/MonoGame.Framework.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(Reference)' != 'MonoGame'">
+    <ProjectReference Include="../../../framework/xna/Mgrt.Framework.csproj" />
+  </ItemGroup>
+</Project>

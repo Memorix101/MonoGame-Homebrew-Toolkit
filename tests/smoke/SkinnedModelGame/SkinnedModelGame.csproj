@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A skinned, animated model through a game's own content processor: XNA's SkinningSample
+       (SkinnedModelProcessor, SkinningData, AnimationPlayer; unchanged, from the clone) with a
+       generated Collada model (make_column.py). Built against framework/xna, or with
+       -p:Reference=MonoGame against real MonoGame 3.8 with the reference harness. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <!-- the sample's runtime types: compiled in here; for MonoGame from the library the pipeline
+       build made (the XNB names them with their assembly, SkinnedModel) -->
+  <ItemGroup Condition="'$(Reference)' != 'MonoGame'">
+    <Compile Include="../../../games/XNAGameStudio/Samples/SkinningSample_4_0/SkinnedModel/SkinningData.cs" Link="SkinnedModel/SkinningData.cs" />
+    <Compile Include="../../../games/XNAGameStudio/Samples/SkinningSample_4_0/SkinnedModel/AnimationClip.cs" Link="SkinnedModel/AnimationClip.cs" />
+    <Compile Include="../../../games/XNAGameStudio/Samples/SkinningSample_4_0/SkinnedModel/Keyframe.cs" Link="SkinnedModel/Keyframe.cs" />
+    <Compile Include="../../../games/XNAGameStudio/Samples/SkinningSample_4_0/SkinnedModel/AnimationPlayer.cs" Link="SkinnedModel/AnimationPlayer.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Reference)' != 'MonoGame'">
+    <ProjectReference Include="../../../framework/xna/Mgrt.Framework.csproj" />
+    <Compile Remove="ReferenceProgram.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Reference)' == 'MonoGame'">
+    <Reference Include="SkinnedModel"><HintPath>../../../build/games/skinnedmodel/pipeline/bin/SkinnedModel.dll</HintPath></Reference>
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.1.303" />
+    <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.1.303" />
+    <MonoGameContentReference Include="Content/Content.mgcb" />
+    <Compile Remove="Program.cs" />
+    <Compile Include="../../reference/ReferenceHarness.cs" />
+  </ItemGroup>
+</Project>

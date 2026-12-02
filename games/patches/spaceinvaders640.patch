@@ -1,0 +1,55 @@
+--- a/Game1.cs
++++ b/Game1.cs
+@@ -53,8 +53,9 @@
+         {
+             graphics = new GraphicsDeviceManager(this);
+             Content.RootDirectory = "Content";
+-            graphics.PreferredBackBufferHeight = 1080;
+-            graphics.PreferredBackBufferWidth = 1920;
++            // MonoGame Retro Toolkit: 640x480, the game screen without the arcade cabinet frame.
++            graphics.PreferredBackBufferHeight = 480;
++            graphics.PreferredBackBufferWidth = 640;
+             Window.Title = "MonoGame Space Invaders"; //Know DesktopGL issue :(
+ #if DEBUG
+             graphics.IsFullScreen = false;
+@@ -126,7 +127,6 @@
+             player.LoadResources(Content);
+             fmg_logo = Content.Load<Texture2D>("fmg_15b");
+             background = Content.Load<Texture2D>("space3");
+-            arcade = Content.Load<Texture2D>("arcade");
+             gameover_ui = Content.Load<Texture2D>("gameover_ui");
+             win_ui = Content.Load<Texture2D>("win_ui");
+             verminFont = Content.Load<SpriteFont>("font");
+@@ -256,8 +256,7 @@
+             {
+                 spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+ 
+-                GraphicsDevice.Viewport = new Viewport(Window.ClientBounds.Width / 2 - 640 / 2, Window.ClientBounds.Height / 2 - 480 / 2 - 35,
+-                    640, 480);
++                GraphicsDevice.Viewport = new Viewport(0, 0, 640, 480);
+ 
+                 spriteBatch.Draw(background, new Rectangle(0, 0, 680, 480), null, Color.White); // stretches image to preferred size
+ 
+@@ -294,21 +293,12 @@
+             }
+             else
+             {
+-                GraphicsDevice.Viewport = new Viewport(Window.ClientBounds.Width / 2 - 640 / 2, Window.ClientBounds.Height / 2 - 480 / 2 - 35,
+-                    640, 480);
++                GraphicsDevice.Viewport = new Viewport(0, 0, 640, 480);
+                 spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+                 spriteBatch.Draw(fmg_logo, Vector2.Zero, new Rectangle(0, 0, 680, 480), Color.White);
+                 spriteBatch.End();
+             }
+ 
+-            GraphicsDevice.Viewport = new Viewport(0, 0, graphics.PreferredBackBufferWidth, graphics.PreferredBackBufferHeight);
+-            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+-            //spriteBatch.Draw(frameBackground, new Rectangle(0, 0, GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height),
+-            //null, new Color(0.25f, 0.25f, 0.25f)); // stretches image to prefered size     
+-            spriteBatch.Draw(arcade, new Rectangle((int)Window.ClientBounds.Width / 2 - arcade.Width / 2, ((int)Window.ClientBounds.Height / 2 - arcade.Height / 2),
+-                arcade.Width, arcade.Height), null, Color.White);
+-            spriteBatch.End();
+-
+             base.Draw(gameTime);
+         }
+     }

@@ -1,0 +1,25 @@
+build/
+bin/
+obj/
+*.elf
+*.cdi
+flycast.log
+.vscode/
+
+# Target games are fetched by games/fetch.sh (pinned commits), never committed or edited.
+# The patches for their console variants are ours.
+games/*/
+!games/patches/
+
+# Downloaded libraries (make raylib)
+/third_party/
+
+/tests/expected/
+__pycache__/
+*.pyc
+
+# Windows marks downloaded files with these (visible under WSL)
+*:Zone.Identifier
+
+# Your own games (see the README)
+/local.mk

@@ -1,0 +1,146 @@
+--- a/Game1.cs
++++ b/Game1.cs
+@@ -38,8 +38,9 @@
+             _sceneNodes = new SceneNode();
+             _camera = new SceneCamera();
+ 
+-            _graphics.PreferredBackBufferWidth = 1280;
+-            _graphics.PreferredBackBufferHeight = 720;
++            // MonoGame Retro Toolkit (Dreamcast variant): the consoles' 640x480
++            _graphics.PreferredBackBufferWidth = 640;
++            _graphics.PreferredBackBufferHeight = 480;
+             _graphics.ApplyChanges();
+ 
+             SceneLoader.camera = _camera;
+@@ -89,7 +90,7 @@
+                 }
+             }
+ 
+-            if (Keyboard.GetState().IsKeyDown(Keys.W)){
++            if (Pressed(Keys.W)){
+                 var player_pos = playerGO.position;
+                 _sceneNodes.FindWithTag("Player").position += -playerGO.transform.Forward * 45f * (float)gameTime.ElapsedGameTime.TotalSeconds;
+                 //SceneCamera.SetLookAt(player_pos);                
+@@ -114,7 +115,7 @@
+                 Console.WriteLine("Update Cam");
+             }*/
+ 
+-            if (Keyboard.GetState().IsKeyDown(Keys.A))
++            if (Pressed(Keys.A))
+             {
+                 // https://stackoverflow.com/a/18115837/9296008
+                 rot_y += 5 * (float)gameTime.ElapsedGameTime.TotalSeconds;
+@@ -123,7 +124,7 @@
+                 //_sceneNodes.FindWithTag("Player").position = Vector3.Transform(_sceneNodes.FindWithTag("Player").position, _sceneNodes.FindWithTag("Player").rotation);
+             }            
+ 
+-            if (Keyboard.GetState().IsKeyDown(Keys.D))
++            if (Pressed(Keys.D))
+             {
+                 //var q = _sceneNodes.FindWithTag("Player").rotation;
+                 rot_y -= 5 * (float)gameTime.ElapsedGameTime.TotalSeconds;
+@@ -131,14 +132,14 @@
+                 _sceneNodes.FindWithTag("Player").rotation = Quaternion.CreateFromRotationMatrix(Matrix.CreateRotationX(rot_x) * Matrix.CreateRotationY(rot_y));
+             }
+ 
+-            if (Keyboard.GetState().IsKeyDown(Keys.Up))
++            if (Pressed(Keys.Up))
+             {
+                 //var q = _sceneNodes.FindWithTag("Player").rotation;
+                 rot_x += 2 * (float)gameTime.ElapsedGameTime.TotalSeconds;
+                 _sceneNodes.FindWithTag("Player").rotation = Quaternion.CreateFromRotationMatrix(Matrix.CreateRotationX(rot_x) * Matrix.CreateRotationY(rot_y));
+             }
+ 
+-            if (Keyboard.GetState().IsKeyDown(Keys.Down))
++            if (Pressed(Keys.Down))
+             {
+                 //var q = _sceneNodes.FindWithTag("Player").rotation;
+                 rot_x -= 2 * (float)gameTime.ElapsedGameTime.TotalSeconds;
+@@ -163,6 +164,23 @@
+             base.Update(gameTime);
+         }
+ 
++        // MonoGame Retro Toolkit (Dreamcast variant): the gamepad as well as the keyboard.
++        // A or the right trigger = W (full speed), left stick / D-pad = A, D (turn), Up, Down.
++        private static bool Pressed(Keys key)
++        {
++            if (Keyboard.GetState().IsKeyDown(key)) return true;
++            var pad = GamePad.GetState(PlayerIndex.One);
++            switch (key)
++            {
++                case Keys.W: return pad.Buttons.A == ButtonState.Pressed || pad.Triggers.Right > 0.5f;
++                case Keys.A: return pad.ThumbSticks.Left.X < -0.5f || pad.DPad.Left == ButtonState.Pressed;
++                case Keys.D: return pad.ThumbSticks.Left.X > 0.5f || pad.DPad.Right == ButtonState.Pressed;
++                case Keys.Up: return pad.ThumbSticks.Left.Y > 0.5f || pad.DPad.Up == ButtonState.Pressed;
++                case Keys.Down: return pad.ThumbSticks.Left.Y < -0.5f || pad.DPad.Down == ButtonState.Pressed;
++            }
++            return false;
++        }
++
+         protected override void Draw(GameTime gameTime)
+         {
+             GraphicsDevice.Clear(Color.CornflowerBlue);
+--- a/Entity.cs
++++ b/Entity.cs
+@@ -50,8 +50,61 @@
+ 
+         // https://gamedev.stackexchange.com/a/2733/67587
+         // https://gamedev.stackexchange.com/q/108104/67587 - better performance
++        // MonoGame Retro Toolkit (Dreamcast variant): the min/max of each mesh's vertices is the
++        // same in every frame; it is computed once per model and then only transformed, as before.
++        private static readonly System.Collections.Generic.Dictionary<Model, Vector3[]> meshBounds =
++            new System.Collections.Generic.Dictionary<Model, Vector3[]>();
++
+         public void CalculateBoundingBox(Matrix worldTransform) // normally input of entity world transform
+         {
++            Vector3[] bounds;
++            if (!meshBounds.TryGetValue(model, out bounds))
++            {
++                bounds = MeshBounds();
++                meshBounds[model] = bounds;
++            }
++            Vector3 meshMax = new Vector3(float.MinValue);
++            Vector3 meshMin = new Vector3(float.MaxValue);
++            for (int m = 0; m < bounds.Length; m += 2)
++            {
++                meshMin = Vector3.Min(meshMin, bounds[m]);
++                meshMax = Vector3.Max(meshMax, bounds[m + 1]);
++                // transform by mesh bone matrix
++                meshMin = Vector3.Transform(meshMin, worldTransform);
++                meshMax = Vector3.Transform(meshMax, worldTransform);
++            }
++            boundingBox = new BoundingBox(meshMin, meshMax);
++        }
++
++        // Per mesh: the min and max of its vertices (what the loop below finds before transforming).
++        private Vector3[] MeshBounds()
++        {
++            var result = new Vector3[model.Meshes.Count * 2];
++            int index = 0;
++            foreach (ModelMesh mesh in model.Meshes)
++            {
++                Vector3 partMax = new Vector3(float.MinValue);
++                Vector3 partMin = new Vector3(float.MaxValue);
++                foreach (ModelMeshPart part in mesh.MeshParts)
++                {
++                    int stride = part.VertexBuffer.VertexDeclaration.VertexStride;
++                    VertexPositionNormalTexture[] vertexData = new VertexPositionNormalTexture[part.NumVertices];
++                    part.VertexBuffer.GetData(part.VertexOffset * stride, vertexData, 0, part.NumVertices, stride);
++                    for (int i = 0; i < vertexData.Length; i++)
++                    {
++                        partMin = Vector3.Min(partMin, vertexData[i].Position);
++                        partMax = Vector3.Max(partMax, vertexData[i].Position);
++                    }
++                }
++                result[index++] = partMin;
++                result[index++] = partMax;
++            }
++            return result;
++        }
++
++        // The original, left for reference (not called).
++        private void CalculateBoundingBoxOriginal(Matrix worldTransform)
++        {
+             // Create initial variables to hold min and max xyz values for the mesh
+             Vector3 meshMax = new Vector3(float.MinValue);
+             Vector3 meshMin = new Vector3(float.MaxValue);

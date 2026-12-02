@@ -1,0 +1,9 @@
+xact: music title_music prepared True playing False
+xact: category Music, global SpeedOfSound 343.5
+xact: unknown cue: ArgumentException
+xact: play twice: InvalidOperationException
+xact: frame 50 music playing True (category paused)
+xact: frame 70 music paused True
+xact: frame 80 music paused False playing True
+xact: frame 120 music stopped True playing False
+xact: frame 140 fire stopped True

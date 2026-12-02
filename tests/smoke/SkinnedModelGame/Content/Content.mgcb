@@ -1,0 +1,20 @@
+#----------------------------- Global Properties ----------------------------#
+
+/outputDir:bin/$(Platform)
+/intermediateDir:obj/$(Platform)
+/platform:DesktopGL
+/config:
+/profile:HiDef
+/compress:False
+
+#-------------------------------- References --------------------------------#
+
+/reference:../../../../build/games/skinnedmodel/pipeline/bin/SkinnedModelPipeline.dll
+
+#---------------------------------- Content ---------------------------------#
+
+#begin column.dae
+/importer:FbxImporter
+/processor:SkinnedModelProcessor
+/processorParam:TextureFormat=Color
+/build:column.dae

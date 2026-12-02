@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Mini BCL of the MonoGame Retro Toolkit: the BCL types the IL2C runtime does not provide,
+       written in C# under their .NET names. mgrtlink redirects the game's references to them,
+       copies what is used into the game assembly and monomorphizes it. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>Mgrt.Bcl</AssemblyName>
+    <RootNamespace>System</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Optimize>true</Optimize>
+    <!-- Our types intentionally have the same names as the referenced .NET types. -->
+    <NoWarn>$(NoWarn);CS0436;CS0108;CS0114</NoWarn>
+  </PropertyGroup>
+</Project>

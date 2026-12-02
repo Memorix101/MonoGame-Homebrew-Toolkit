@@ -1,0 +1,2 @@
+# XNA API: generated from framework/xna (mgrtscan --manifest-assembly); add entries here only
+# for what the framework provides without a public member (none so far).

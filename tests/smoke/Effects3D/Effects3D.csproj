@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 3D test of the other built-in effects: AlphaTestEffect (every compare function, depth through discarded pixels, fog, vertex colour), DualTextureEffect. Built against framework/xna (translated
+       by the runtime pipeline) or, with -p:Reference=MonoGame, against real MonoGame 3.8
+       DesktopGL with the reference harness (expected screenshots). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Reference)' != 'MonoGame'">
+    <ProjectReference Include="../../../framework/xna/Mgrt.Framework.csproj" />
+    <Compile Remove="ReferenceProgram.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Reference)' == 'MonoGame'">
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.1.303" />
+    <Compile Remove="Program.cs" />
+    <Compile Include="../../reference/ReferenceHarness.cs" />
+  </ItemGroup>
+</Project>

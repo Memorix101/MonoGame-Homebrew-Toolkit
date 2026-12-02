@@ -1,0 +1,18 @@
+<Project>
+  <!-- Vendored IL2C (https://github.com/kekyo/IL2C, Apache-2.0). Standalone build settings. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>IL2C</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS1570;CS1591;SYSLIB0051;CS0618</NoWarn>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)ThisAssembly.cs" Link="ThisAssembly.cs" />
+  </ItemGroup>
+</Project>

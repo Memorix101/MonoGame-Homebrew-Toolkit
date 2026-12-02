@@ -1,0 +1,105 @@
+--- a/GUI/Menu.cs
++++ b/GUI/Menu.cs
+@@ -106,7 +106,7 @@
+         private static void Input()
+         {
+             currentItem = MathHelper.Clamp(currentItem, (int)0, (int)MenuItems.Count);
+-            keyCurrent = Keyboard.GetState();
++            keyCurrent = GamePadInput.GetKeyboardState();
+ 
+             if (keyCurrent.IsKeyDown(Keys.Up) && !keyPrev.IsKeyDown(Keys.Up))
+             {
+--- a/GUI/GameUI.cs
++++ b/GUI/GameUI.cs
+@@ -109,7 +109,7 @@
+         private static void Input()
+         {
+             currentItem = MathHelper.Clamp(currentItem, (int)0, (int)MenuItems.Count);
+-            keyCurrent = Keyboard.GetState();
++            keyCurrent = GamePadInput.GetKeyboardState();
+ 
+             if (keyCurrent.IsKeyDown(Keys.Up) && !keyPrev.IsKeyDown(Keys.Up))
+             {
+--- a/Actor/Player.cs
++++ b/Actor/Player.cs
+@@ -245,7 +245,7 @@
+ 
+         private void Input(GameTime gameTime)
+         {
+-            if (Keyboard.GetState().IsKeyDown(Keys.Left))
++            if (GamePadInput.GetKeyboardState().IsKeyDown(Keys.Left))
+             {
+               //  rigidbody.LinearVelocity = new Vector2(-moveSpeed, rigidbody.LinearVelocity.Y);
+               rigidbody.Position = new Vector2(rigidbody.Position.X -moveSpeed * Time.DeltaTime, rigidbody.Position.Y);
+@@ -255,7 +255,7 @@
+                     Frames();
+             }
+ 
+-            if (Keyboard.GetState().IsKeyDown(Keys.Right))
++            if (GamePadInput.GetKeyboardState().IsKeyDown(Keys.Right))
+             {
+                 //  rigidbody.LinearVelocity = new Vector2(moveSpeed, rigidbody.LinearVelocity.Y);
+                 rigidbody.Position = new Vector2(rigidbody.Position.X + moveSpeed * Time.DeltaTime, rigidbody.Position.Y);
+@@ -265,14 +265,14 @@
+                     Frames();
+             }
+ 
+-            if (Keyboard.GetState().IsKeyDown(Keys.Space) && !buttonDown)
++            if (GamePadInput.GetKeyboardState().IsKeyDown(Keys.Space) && !buttonDown)
+             {
+                 GameDebug.Log("JUMP!!!!");
+                 jumpCount += 1;
+                 Jump(gameTime);
+                 buttonDown = true;
+             }
+-            else if (Keyboard.GetState().IsKeyUp(Keys.Space) && buttonDown)
++            else if (GamePadInput.GetKeyboardState().IsKeyUp(Keys.Space) && buttonDown)
+             {
+                 GameDebug.Log("DO NOT JUMP!!!!!");
+                 buttonDown = false;
+--- a/MonoGame_2DPlatformer.csproj
++++ b/MonoGame_2DPlatformer.csproj
+@@ -49,6 +49,7 @@
+     <Compile Include="Core\Screen.cs" />
+     <Compile Include="Core\SpriteBatchEx.cs" />
+     <Compile Include="Core\Time.cs" />
++    <Compile Include="Core\GamePadInput.cs" />
+     <Compile Include="Game1.cs" />
+     <Compile Include="GUI\GameUI.cs" />
+     <Compile Include="GUI\Menu.cs" />
+--- /dev/null
++++ b/Core/GamePadInput.cs
+@@ -0,0 +1,33 @@
++// MonoGame Retro Toolkit patch (games/patches/platformer2d.patch): the game reads only the
++// keyboard; the consoles have a gamepad. This keyboard state also holds the keys the gamepad
++// stands in for: D-pad / left stick = arrow keys, A = Space (jump) and Enter (menu),
++// Start = Enter, B / Back = Escape.
++
++using System.Collections.Generic;
++using Microsoft.Xna.Framework;
++using Microsoft.Xna.Framework.Input;
++
++namespace MonoGame_2DPlatformer
++{
++    public static class GamePadInput
++    {
++        public static KeyboardState GetKeyboardState()
++        {
++            var keys = new List<Keys>();
++            foreach (var key in Keyboard.GetState().GetPressedKeys()) keys.Add(key);
++
++            var pad = GamePad.GetState(PlayerIndex.One);
++            if (pad.IsConnected)
++            {
++                if (pad.IsButtonDown(Buttons.DPadLeft) || pad.IsButtonDown(Buttons.LeftThumbstickLeft)) keys.Add(Keys.Left);
++                if (pad.IsButtonDown(Buttons.DPadRight) || pad.IsButtonDown(Buttons.LeftThumbstickRight)) keys.Add(Keys.Right);
++                if (pad.IsButtonDown(Buttons.DPadUp) || pad.IsButtonDown(Buttons.LeftThumbstickUp)) keys.Add(Keys.Up);
++                if (pad.IsButtonDown(Buttons.DPadDown) || pad.IsButtonDown(Buttons.LeftThumbstickDown)) keys.Add(Keys.Down);
++                if (pad.IsButtonDown(Buttons.A)) { keys.Add(Keys.Space); keys.Add(Keys.Enter); }
++                if (pad.IsButtonDown(Buttons.Start)) keys.Add(Keys.Enter);
++                if (pad.IsButtonDown(Buttons.B) || pad.IsButtonDown(Buttons.Back)) keys.Add(Keys.Escape);
++            }
++            return new KeyboardState(keys.ToArray());
++        }
++    }
++}

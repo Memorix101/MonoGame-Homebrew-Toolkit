@@ -1,0 +1,25 @@
+[
+  {
+    "name": "platformer-sample",
+    "project": "games/XNAGameStudio/Samples/Platformer_4_0/Platformer/Platformer/Platformer (Windows).csproj",
+    "refs": [ "games/MonoGame_2DPlatformer/Libs/MonoGame.Framework.dll" ]
+  },
+  {
+    "name": "space-invaders",
+    "project": "games/monogame_space_invaders-desktop/monogame_desktopgl_space_invaders.csproj",
+    "refs": [ "games/MonoGame_2DPlatformer/Libs/MonoGame.Framework.dll" ]
+  },
+  {
+    "name": "2d-platformer",
+    "project": "games/MonoGame_2DPlatformer/MonoGame_2DPlatformer.csproj",
+    "refs": [
+      "games/MonoGame_2DPlatformer/Libs/MonoGame.Framework.dll",
+      "games/MonoGame_2DPlatformer/Libs/Release/FarseerPhysics MonoGame.dll",
+      "games/MonoGame_2DPlatformer/Libs/Release/DebugView MonoGame.dll"
+    ],
+    "il": [
+      "games/MonoGame_2DPlatformer/Libs/Release/FarseerPhysics MonoGame.dll",
+      "games/MonoGame_2DPlatformer/Libs/Release/DebugView MonoGame.dll"
+    ]
+  }
+]
