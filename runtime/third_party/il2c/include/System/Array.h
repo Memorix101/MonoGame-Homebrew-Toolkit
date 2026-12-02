@@ -40,7 +40,7 @@ IL2C_DECLARE_RUNTIME_TYPE(System_Array);
 extern int32_t System_Array_getLength(System_Array* this__);
 extern int32_t System_Array_GetLowerBound__System_Int32(System_Array* this__, int32_t dimension);
 extern int32_t System_Array_GetUpperBound__System_Int32(System_Array* this__, int32_t dimension);
-// MonoGame Retro Toolkit (src/System/MgrtNumbers.c)
+// MonoGame Homebrew Toolkit (src/System/MgrtNumbers.c)
 extern /* static */ void System_Array_Copy__System_Array_System_Int32_System_Array_System_Int32_System_Int32(System_Array* sourceArray, int32_t sourceIndex, System_Array* destinationArray, int32_t destinationIndex, int32_t length);
 extern /* static */ void System_Array_Copy__System_Array_System_Array_System_Int32(System_Array* sourceArray, System_Array* destinationArray, int32_t length);
 extern /* static */ void System_Array_Clear__System_Array_System_Int32_System_Int32(System_Array* array, int32_t index, int32_t length);

@@ -70,7 +70,7 @@ namespace IL2C.Metadata
                 { "System.MulticastDelegate", new HashSet<string> { "GetHashCode", "Equals", "_target", "_methodPtr" } },
                 { "System.RuntimeFieldHandle", new HashSet<string> { "GetHashCode", "Equals" } },
                 { "System.RuntimeTypeHandle", new HashSet<string> { "GetHashCode", "Equals" } },
-                // MonoGame Retro Toolkit: what the runtime's System_Exception implements
+                // MonoGame Homebrew Toolkit: what the runtime's System_Exception implements
                 // (include/System/Exception.h: vptr0__ + message__). "_message" is the .NET field
                 // behind message__, so derived classes get the same layout as the runtime struct.
                 // Without this entry a class derived from Exception inherited .NET 8's private
@@ -294,7 +294,7 @@ namespace IL2C.Metadata
 
                     // Excepts Corlib's COM interface (Such as _AppDomain, _Assembly, _Attribute ...)
                     var typeDefinition = typeReference.Resolve();
-                    // MonoGame Retro Toolkit: name the type instead of a NullReferenceException.
+                    // MonoGame Homebrew Toolkit: name the type instead of a NullReferenceException.
                     if (typeDefinition == null)
                     {
                         throw new InvalidProgramSequenceException(

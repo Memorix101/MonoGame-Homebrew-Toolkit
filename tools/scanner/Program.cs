@@ -1,4 +1,4 @@
-// mgrtscan: API scanner of the MonoGame Retro Toolkit.
+// mgrtscan: API scanner of the MonoGame Homebrew Toolkit.
 //
 //   mgrtscan scan --targets targets.json --manifest <dir> --out <dir> [--root <repo root>]
 //       Scans every game listed in targets.json and writes <name>.md, summary.md and scan.json.

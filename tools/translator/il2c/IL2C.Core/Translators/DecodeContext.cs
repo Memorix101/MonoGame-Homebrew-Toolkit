@@ -57,7 +57,7 @@ namespace IL2C.Translators
 
             public ILocalVariableInformation GetOrAdd(ITypeInformation targetType, IMethodInformation method, object hintInformation)
             {
-                // MonoGame Retro Toolkit (fix 65): the hint is part of the slot (ldtoken of array
+                // MonoGame Homebrew Toolkit (fix 65): the hint is part of the slot (ldtoken of array
                 //   initializers): a reused slot kept the first hint, so later initializers in the
                 //   method lost their element type and were written as bytes.
                 var index = typedStackInformation.
@@ -139,7 +139,7 @@ namespace IL2C.Translators
             new Dictionary<int, ILocalVariableInformation>();
         private readonly Dictionary<int, (HashSet<int> fromOffsets, int continuationIndex)> leaveContinuationsByTarget =
             new Dictionary<int, (HashSet<int> fromOffsets, int continuationIndex)>();
-        // MonoGame Retro Toolkit (fix 40): the evaluation stack at a join point. Each stack slot has
+        // MonoGame Homebrew Toolkit (fix 40): the evaluation stack at a join point. Each stack slot has
         // one C variable per type, so a path that reaches an already decoded instruction with
         // other types (int32 1 on one path, a bool from a call on the other) must copy its
         // values into the variables the instruction was decoded with. Branches get a

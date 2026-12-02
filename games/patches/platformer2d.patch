@@ -70,7 +70,7 @@
 --- /dev/null
 +++ b/Core/GamePadInput.cs
 @@ -0,0 +1,33 @@
-+// MonoGame Retro Toolkit patch (games/patches/platformer2d.patch): the game reads only the
++// MonoGame Homebrew Toolkit patch (games/patches/platformer2d.patch): the game reads only the
 +// keyboard; the consoles have a gamepad. This keyboard state also holds the keys the gamepad
 +// stands in for: D-pad / left stick = arrow keys, A = Space (jump) and Enter (menu),
 +// Start = Enter, B / Back = Escape.

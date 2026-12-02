@@ -40,7 +40,7 @@ extern /* virtual */ int32_t System_Double_GetHashCode(double* this__);
 extern bool System_Double_Equals__System_Double(double* this__, double obj);
 extern /* virtual */ bool System_Double_Equals__System_Object(double* this__, System_Object* obj);
 extern /* static */ bool System_Double_TryParse__System_String_System_Double_REF(System_String* s, double* result);
-// MonoGame Retro Toolkit (src/System/MgrtNumbers.c)
+// MonoGame Homebrew Toolkit (src/System/MgrtNumbers.c)
 extern /* static */ bool System_Double_IsNaN__System_Double(double d);
 extern /* static */ bool System_Double_IsInfinity__System_Double(double d);
 extern /* static */ bool System_Double_IsPositiveInfinity__System_Double(double d);

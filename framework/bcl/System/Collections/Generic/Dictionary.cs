@@ -1,4 +1,4 @@
-// System.Collections.Generic.Dictionary<TKey, TValue> for the MonoGame Retro Toolkit.
+// System.Collections.Generic.Dictionary<TKey, TValue> for the MonoGame Homebrew Toolkit.
 //
 // Separate chaining over an entry array with a free list, like .NET's implementation, so
 // enumeration order matches .NET as long as no entries are removed (insertion order) and

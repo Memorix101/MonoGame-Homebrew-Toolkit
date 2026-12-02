@@ -80,7 +80,7 @@ namespace IL2C.ILConverters
                     extractContext.GetSymbolName(si1)) };
             }
 
-            // MonoGame Retro Toolkit: float/double comparison (ceq, cgt, cgt.un, clt, clt.un).
+            // MonoGame Homebrew Toolkit: float/double comparison (ceq, cgt, cgt.un, clt, clt.un).
             // The ".un" forms are true when either operand is NaN (ECMA-335 III.3.25, III.3.48),
             // so they are emitted as the negated opposite comparison.
             if (si0.TargetType.IsFloatStackFriendlyType &&

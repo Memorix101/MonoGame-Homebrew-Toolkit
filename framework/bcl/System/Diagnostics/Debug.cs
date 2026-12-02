@@ -1,4 +1,4 @@
-// System.Diagnostics.Debug for the MonoGame Retro Toolkit.
+// System.Diagnostics.Debug for the MonoGame Homebrew Toolkit.
 //
 // As in .NET the methods are [Conditional("DEBUG")]: the C# compiler drops the calls of a
 // game built without DEBUG (the runtime builds games in Release). In a DEBUG build they write

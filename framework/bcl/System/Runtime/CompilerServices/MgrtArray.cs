@@ -1,4 +1,4 @@
-// Multidimensional arrays for the MonoGame Retro Toolkit. IL2C only has vectors (T[]), so mgrtlink
+// Multidimensional arrays for the MonoGame Homebrew Toolkit. IL2C only has vectors (T[]), so mgrtlink
 // (MdArrays.cs) rewrites every T[,] / T[,,] of the game into MgrtArray2<T> / MgrtArray3<T>: the
 // CLR's array methods (.ctor, Get, Set, Address) and the System.Array members used on them
 // (Length, Rank, GetLength, GetUpperBound, GetLowerBound) map to the members here. Elements

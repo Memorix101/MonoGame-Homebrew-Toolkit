@@ -1,4 +1,4 @@
-// System.Text.RegularExpressions for the MonoGame Retro Toolkit: a backtracking matcher for the
+// System.Text.RegularExpressions for the MonoGame Homebrew Toolkit: a backtracking matcher for the
 // .NET regex subset games use (parsing level files, tokens, config lines).
 //
 // Supported: literals and escapes (\t \n \r \f \v \0 \xHH \uHHHH, escaped metacharacters),

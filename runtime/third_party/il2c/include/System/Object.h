@@ -54,7 +54,7 @@ extern /* virtual */ void System_Object_Finalize(System_Object* this__);
 extern /* virtual */ bool System_Object_Equals__System_Object(System_Object* this__, System_Object* obj);
 
 extern /* static */ bool System_Object_ReferenceEquals__System_Object_System_Object(System_Object* objA, System_Object* objB);
-// MonoGame Retro Toolkit: static Object.Equals(objA, objB).
+// MonoGame Homebrew Toolkit: static Object.Equals(objA, objB).
 extern /* static */ bool System_Object_Equals__System_Object_System_Object(System_Object* objA, System_Object* objB);
 
 #ifdef __cplusplus

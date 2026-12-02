@@ -1,4 +1,4 @@
-// MonoGame Retro Toolkit addition: unsigned / unordered branches (bge.un, bgt.un, ble.un, blt.un
+// MonoGame Homebrew Toolkit addition: unsigned / unordered branches (bge.un, bgt.un, ble.un, blt.un
 // and their short forms), missing upstream. C# emits them for `(uint)i >= (uint)n` range checks
 // and for negated float comparisons.
 // ECMA-335 III.3.6-3.12: on integers the operands are compared as unsigned; on floats the

@@ -103,7 +103,7 @@ namespace IL2C.Writers
 
                     // Write only visible methods because virtual method collection contains the explicitly implementation methods.
                     var vtableMethods = allNewslotMethods.
-                        Where(method => !method.IsPrivate /* MonoGame Retro Toolkit (fix 45): internal virtuals too; explicit implementations are private */);
+                        Where(method => !method.IsPrivate /* MonoGame Homebrew Toolkit (fix 45): internal virtuals too; explicit implementations are private */);
 
                     // Rename function name if the method declareted NOT top of override.
                     var functionDeclarationNames = new HashSet<string>();
@@ -212,7 +212,7 @@ namespace IL2C.Writers
                                     // This field's public or at the declared type.
                                     // If not it, we have to declare the field but symbol name will be hide.
                                     // TODO: We have to calculate totally shadowing fields between base type to derived type.
-                                    // MonoGame Retro Toolkit (fix 44): internal fields too; a derived class
+                                    // MonoGame Homebrew Toolkit (fix 44): internal fields too; a derived class
                                     // of the same assembly reads them (mgrtlink merges libraries into
                                     // the game, so Farseer's internal Shape._radius is one of them).
                                     Required = field.IsPublic || field.IsFamily || field.IsFamilyOrAssembly ||

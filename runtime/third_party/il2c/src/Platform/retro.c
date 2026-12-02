@@ -1,4 +1,4 @@
-// MonoGame Retro Toolkit: bare single-threaded platform (Dreamcast, PSP, Wii).
+// MonoGame Homebrew Toolkit: bare single-threaded platform (Dreamcast, PSP, Wii).
 
 #include <il2c_private.h>
 
@@ -20,7 +20,7 @@ void il2c_sleep(uint32_t milliseconds)
     (void)milliseconds;
 }
 
-// MonoGame Retro Toolkit (fix 64): Console output as UTF-8 bytes (narrow stdio): non-ASCII
+// MonoGame Homebrew Toolkit (fix 64): Console output as UTF-8 bytes (narrow stdio): non-ASCII
 // text survives (it became '?' before), and stdout stays byte-oriented, so the runtime's own
 // fputs logs are not dropped (a wide write had made glibc drop them).
 static void il2c_write_utf8__(const wchar_t* s)

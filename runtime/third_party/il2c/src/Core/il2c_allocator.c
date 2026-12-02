@@ -19,7 +19,7 @@ IL2C_ROOT_REFERENCES* g_pRootReferences__ = NULL;
 IL2C_ROOT_REFERENCES* g_pFixedReferences__ = NULL;
 IL2C_STATIC_FIELDS* g_pBeginStaticFields__ = NULL;
 
-// MonoGame Retro Toolkit: bytes allocated since the last collection. The threshold is a
+// MonoGame Homebrew Toolkit: bytes allocated since the last collection. The threshold is a
 // per-platform setting (-DMGRT_GC_THRESHOLD=...); smaller means less garbage, more collections.
 #ifndef MGRT_GC_THRESHOLD
 #define MGRT_GC_THRESHOLD (256u * 1024u)
@@ -39,7 +39,7 @@ IL2C_REF_HEADER* il2c_get_uninitialized_object_internal__(
 {
     il2c_assert(type != NULL);
 
-    // MonoGame Retro Toolkit: upstream collected on every allocation ("TODO: always collect").
+    // MonoGame Homebrew Toolkit: upstream collected on every allocation ("TODO: always collect").
     // Collect when MGRT_GC_THRESHOLD bytes were allocated since the last collection, and when
     // malloc fails (below).
     g_xr_allocated_since_collect__ += sizeof(IL2C_REF_HEADER) + bodySize;
@@ -225,7 +225,7 @@ void* il2c_unlink_execution_frame__(/* EXECUTION_FRAME__* */ volatile void* pFra
 {
     il2c_assert(pFrame != NULL);
 
-    // MonoGame Retro Toolkit: upstream collected here on every return too; now only allocations
+    // MonoGame Homebrew Toolkit: upstream collected here on every return too; now only allocations
     // collect (see il2c_get_uninitialized_object_internal__).
 
     IL2C_THREAD_CONTEXT* pThreadContext = il2c_get_tls_value(g_TlsIndex__);

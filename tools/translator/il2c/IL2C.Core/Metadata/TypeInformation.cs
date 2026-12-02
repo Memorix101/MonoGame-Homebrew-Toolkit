@@ -227,7 +227,7 @@ namespace IL2C.Metadata
             definition.CustomAttributes.
             Any(ca => ca.AttributeType.FullName == "System.Runtime.InteropServices.IgnoreTranslationAttribute");
 
-        // MonoGame Retro Toolkit (fix 66): [Flags] enums name combinations in ToString.
+        // MonoGame Homebrew Toolkit (fix 66): [Flags] enums name combinations in ToString.
         public bool IsFlagsEnum =>
             this.Definition is TypeDefinition definition &&
             definition.CustomAttributes.
@@ -470,7 +470,7 @@ namespace IL2C.Metadata
             {
                 var definition = this.Definition as TypeDefinition;
                 return (definition != null) ?
-                    // MonoGame Retro Toolkit: skip generic methods. After mgrtlink no translated code can
+                    // MonoGame Homebrew Toolkit: skip generic methods. After mgrtlink no translated code can
                     // call one, and their signatures (e.g. String.Create<TState> of the .NET 8 BCL)
                     // cannot be resolved without generics support.
                     this.MetadataContext.GetOrAddMethods(definition.Methods.Where(m => memberFilter(m) && !m.HasGenericParameters)) :
@@ -741,7 +741,7 @@ namespace IL2C.Metadata
             // BaseArray <-- DerivedArray (covariant)
             if (this.IsArray && rhs.IsArray)
             {
-                // MonoGame Retro Toolkit (fix 49): array covariance is by element type (ECMA-335
+                // MonoGame Homebrew Toolkit (fix 49): array covariance is by element type (ECMA-335
                 // I.8.7: object[] <-- string[]); reference elements only. The arrays share one
                 // runtime representation, so the C code needs no conversion.
                 if (this.ElementType.Equals(rhs.ElementType)) return true;
@@ -799,7 +799,7 @@ namespace IL2C.Metadata
             {
                 return this.ElementType.ResolveToRuntimeType().MakePointerType();
             }
-            // MonoGame Retro Toolkit: enums of the translated code have no runtime type; their
+            // MonoGame Homebrew Toolkit: enums of the translated code have no runtime type; their
             // underlying type is what matters (e.g. for array initializer data, Buttons[]).
             if (this.IsEnum)
             {

@@ -67,7 +67,7 @@ namespace IL2C.Writers
                 {
                     Debug.Assert(method.IsOverridedOrImplemented);
 
-                    // MonoGame Retro Toolkit fix: upstream unboxed WITH COPY here, which loses every change
+                    // MonoGame Homebrew Toolkit fix: upstream unboxed WITH COPY here, which loses every change
                     // an interface method makes to a boxed struct. The CLR calls the method on the boxed
                     // value itself (ECMA-335 II.13.3), so pass a pointer into the box.
                     tw.WriteLine(
@@ -102,7 +102,7 @@ namespace IL2C.Writers
                 Select(interfaceMethod =>
                 {
                     // Extract interface implementation methods by overrided from derived to based.
-                    // MonoGame Retro Toolkit (fix 51): explicit implementations of a base class
+                    // MonoGame Homebrew Toolkit (fix 51): explicit implementations of a base class
                     // count too (a derived iterator class inherits IEnumerable.GetEnumerator).
                     var targetMethod = declaredMethods.
                         Select(dm => dm.Overrides.Contains(interfaceMethod) ? dm : null).
@@ -231,7 +231,7 @@ namespace IL2C.Writers
 
                         // Write only visible methods because virtual method collection contains the explicitly implementation methods.
                         foreach (var method in allOverrideMethods.
-                            Where(method => !method.IsPrivate /* MonoGame Retro Toolkit (fix 45): internal virtuals too; explicit implementations are private */))
+                            Where(method => !method.IsPrivate /* MonoGame Homebrew Toolkit (fix 45): internal virtuals too; explicit implementations are private */))
                         {
                             // NOTE: Transfer trampoline virtual function if declared type is value type.
                             //   Because arg0 type is native value type pointer, but the virtual function requires boxed objref.
@@ -301,13 +301,13 @@ namespace IL2C.Writers
                             interfaceType.MangledUniqueName);
                     }
 
-                    // MonoGame Retro Toolkit fix: designated initializers. The layout struct lists the
+                    // MonoGame Homebrew Toolkit fix: designated initializers. The layout struct lists the
                     // interface methods in another order than implementationMethods (sorted by
                     // name vs. declaration order), so positional initializers put functions into
                     // the wrong slots (IList<T>.IndexOf called List<T>.set_Item).
                     foreach (var entry in implementationMethods)
                     {
-                        // MonoGame Retro Toolkit (fix 52): an abstract class's interface table may
+                        // MonoGame Homebrew Toolkit (fix 52): an abstract class's interface table may
                         // name an abstract method (no C function); it is never used, the
                         // concrete subclasses have their own tables.
                         if (entry.targetMethod.IsAbstract)
@@ -404,7 +404,7 @@ namespace IL2C.Writers
                         interfaceType.MangledUniqueName);
                 }
 
-                // MonoGame Retro Toolkit (fix 66): an enum's names follow the interfaces, for
+                // MonoGame Homebrew Toolkit (fix 66): an enum's names follow the interfaces, for
                 //   Enum.ToString/Parse/GetNames: the count (bit 31: [Flags]), then value/name pairs
                 //   in declaration order (System/MgrtEnum.c).
                 if (declaredType.IsEnum)
@@ -428,7 +428,7 @@ namespace IL2C.Writers
             tw.SplitLine();
         }
 
-        // MonoGame Retro Toolkit (fix 71): the runtime type name as .NET writes it: nested types
+        // MonoGame Homebrew Toolkit (fix 71): the runtime type name as .NET writes it: nested types
         //   with '+' (Type.Name, FullName, Object.ToString read it).
         private static string RuntimeTypeName(ITypeInformation type) =>
             type.DeclaringType != null ? RuntimeTypeName(type.DeclaringType) + "+" + type.Name : type.FriendlyName;
@@ -447,7 +447,7 @@ namespace IL2C.Writers
             tw.WriteLine("// [8-1] Runtime type information");
 
             // ex: IL2C_RUNTIME_TYPE_INTERFACE_BEGIN(System_IDisposable, "System.IDisposable", 0)
-            // MonoGame Retro Toolkit fix: an interface has no vtables for its base interfaces, so
+            // MonoGame Homebrew Toolkit fix: an interface has no vtables for its base interfaces, so
             // listing them referenced undefined symbols (IEnumerator<T> : IDisposable). Casts
             // search the interfaces of the object's class, where C# lists all of them anyway.
             var interfaceTypes = new ITypeInformation[0];

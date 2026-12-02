@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The XNA API surface of the MonoGame Retro Toolkit (Microsoft.Xna.Framework.*), with the
+  <!-- The XNA API surface of the MonoGame Homebrew Toolkit (Microsoft.Xna.Framework.*), with the
        names and signatures of MonoGame 3.5. Hardware access goes through P/Invoke into the
        runtime core (runtime/core). mgrtlink links the parts a game uses into the game. -->
   <PropertyGroup>

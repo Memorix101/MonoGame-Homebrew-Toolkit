@@ -12,7 +12,7 @@
 /////////////////////////////////////////////////////////////
 // System.EventArgs
 
-// EventArgs.Empty (MonoGame Retro Toolkit addition): a static object with the header of a const
+// EventArgs.Empty (MonoGame Homebrew Toolkit addition): a static object with the header of a const
 // string, so the GC never collects or marks it.
 static const struct
 {

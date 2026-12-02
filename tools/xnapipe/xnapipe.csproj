@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Content pipeline of the MonoGame Retro Toolkit: runs MonoGame's importers and processors
+  <!-- Content pipeline of the MonoGame Homebrew Toolkit: runs MonoGame's importers and processors
        on a game's Content.mgcb and hands the results to the baker of one platform, which
        writes a content package (docs/package-format.md). -->
   <PropertyGroup>

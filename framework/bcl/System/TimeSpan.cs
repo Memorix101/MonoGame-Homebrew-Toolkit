@@ -1,4 +1,4 @@
-// System.TimeSpan for the MonoGame Retro Toolkit: a count of 100 ns ticks, as in .NET.
+// System.TimeSpan for the MonoGame Homebrew Toolkit: a count of 100 ns ticks, as in .NET.
 //
 // Conversions follow .NET 8: FromSeconds/FromMilliseconds/... take the double, multiply by
 // the ticks per unit and truncate toward zero (.NET Framework rounded to whole

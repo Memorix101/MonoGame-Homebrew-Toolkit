@@ -93,7 +93,7 @@ void* il2c_isinst__(/* System_Object* */ void* pReference, IL2C_RUNTIME_TYPE typ
         {
             if (il2c_unlikely__(currentType == type))
             {
-                // MonoGame Retro Toolkit fix: pReference may be an interface reference (pointing at an
+                // MonoGame Homebrew Toolkit fix: pReference may be an interface reference (pointing at an
                 // interface vptr inside the object). A class reference must point at the object.
                 return pAdjustedReference;
             }
@@ -414,7 +414,7 @@ void il2c_try_intialize_type__(
         }
     }
 
-    // MonoGame Retro Toolkit fix: upstream spun here until the initializer finished, which never
+    // MonoGame Homebrew Toolkit fix: upstream spun here until the initializer finished, which never
     // happens when the initializer itself touches its type again (a .cctor that sets static
     // properties, e.g. MonoGame's Color). Game code runs on one thread, so an initialization
     // in progress is always our own, and the CLR returns at once in that case (ECMA-335

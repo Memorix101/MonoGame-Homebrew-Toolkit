@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////
 //
-// MonoGame Retro Toolkit addition to the IL2C runtime (fix 55): Single/Double ToString() and
+// MonoGame Homebrew Toolkit addition to the IL2C runtime (fix 55): Single/Double ToString() and
 // ToString(string format) as .NET 8 formats them with the invariant culture.
 //
 // - ToString(), "R", "G": the shortest digits that parse back to the same value; scientific

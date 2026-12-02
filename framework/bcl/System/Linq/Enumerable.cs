@@ -1,4 +1,4 @@
-// System.Linq.Enumerable for the MonoGame Retro Toolkit: the LINQ to Objects operators games use,
+// System.Linq.Enumerable for the MonoGame Homebrew Toolkit: the LINQ to Objects operators games use,
 // with .NET 8's observable behaviour:
 // - Where, Select, SelectMany, Take, Skip, TakeWhile, SkipWhile, Concat, Distinct, Union,
 //   Intersect, Except, Reverse, OfType, Cast, Zip, DefaultIfEmpty, OrderBy/ThenBy, GroupBy are

@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////
 //
-// MonoGame Retro Toolkit addition to the IL2C runtime (fix 36): the String constructors.
+// MonoGame Homebrew Toolkit addition to the IL2C runtime (fix 36): the String constructors.
 // "newobj System.String::.ctor(...)" calls these with the constructor's arguments; they
 // return the new string. Out-of-range arguments throw IndexOutOfRangeException (.NET throws
 // ArgumentOutOfRangeException, which the IL2C runtime does not have).
@@ -470,7 +470,7 @@ int32_t System_String_CompareTo__System_String(System_String* this__, System_Str
     return System_String_Compare__System_String_System_String(this__, strB);
 }
 
-// MonoGame Retro Toolkit (fix 62): the StringComparison overloads (the enum is the mini BCL's,
+// MonoGame Homebrew Toolkit (fix 62): the StringComparison overloads (the enum is the mini BCL's,
 // framework/bcl/System/StringComparison.cs). CurrentCulture and InvariantCulture compare as
 // Compare(string, string) above; Ordinal by UTF-16 code unit; the IgnoreCase forms fold case
 // with ToUpperInvariant's mapping (ASCII and Latin-1). Null arguments and bad indices throw
@@ -605,7 +605,7 @@ bool System_String_EndsWith__System_String_System_StringComparison(System_String
     return true;
 }
 
-// MonoGame Retro Toolkit (fix 62): .NET Core's single-char Trim overloads (C# prefers them).
+// MonoGame Homebrew Toolkit (fix 62): .NET Core's single-char Trim overloads (C# prefers them).
 static System_String* mgrt_trim_char(System_String* this__, wchar_t c, bool start, bool end)
 {
     const wchar_t* s = this__->string_body__;

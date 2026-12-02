@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Mini BCL of the MonoGame Retro Toolkit: the BCL types the IL2C runtime does not provide,
+  <!-- Mini BCL of the MonoGame Homebrew Toolkit: the BCL types the IL2C runtime does not provide,
        written in C# under their .NET names. mgrtlink redirects the game's references to them,
        copies what is used into the game assembly and monomorphizes it. -->
   <PropertyGroup>

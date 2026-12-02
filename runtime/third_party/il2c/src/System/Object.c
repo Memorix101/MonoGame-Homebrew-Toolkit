@@ -78,7 +78,7 @@ const uintptr_t System_Object_RUNTIME_TYPE__[] = {
     0
 };
 
-// MonoGame Retro Toolkit: static Object.Equals(objA, objB), as in .NET: the same reference, or
+// MonoGame Homebrew Toolkit: static Object.Equals(objA, objB), as in .NET: the same reference, or
 // both non-null and objA.Equals(objB) (virtual).
 bool System_Object_Equals__System_Object_System_Object(System_Object* objA, System_Object* objB)
 {

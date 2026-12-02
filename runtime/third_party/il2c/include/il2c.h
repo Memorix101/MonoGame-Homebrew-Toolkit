@@ -269,7 +269,7 @@ extern uint32_t il2c_sizeof__(IL2C_RUNTIME_TYPE type);
 
 // dynamic cast operator
 extern void* il2c_isinst__(/* System_Object* */ void* pReference, IL2C_RUNTIME_TYPE type);
-/* MonoGame Retro Toolkit (fix 69): isinst/castclass to an array type, by its element type;
+/* MonoGame Homebrew Toolkit (fix 69): isinst/castclass to an array type, by its element type;
  * `check`: castclass (InvalidCastException instead of NULL). NULL stays NULL. */
 extern void* mgrt_array_isinst(/* System_Object* */ void* pReference, IL2C_RUNTIME_TYPE elementType, bool check);
 #define il2c_isinst(pReference, typeName) \

@@ -1,4 +1,4 @@
-// System.Random for the MonoGame Retro Toolkit.
+// System.Random for the MonoGame Homebrew Toolkit.
 //
 // The subtractive generator (Knuth) of .NET Framework. .NET 8 still uses exactly this
 // algorithm for `new Random(seed)`, so a seeded Random gives the same numbers as under .NET

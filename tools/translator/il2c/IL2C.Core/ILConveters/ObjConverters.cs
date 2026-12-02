@@ -1,4 +1,4 @@
-// MonoGame Retro Toolkit addition: ldobj / stobj (not in upstream IL2C).
+// MonoGame Homebrew Toolkit addition: ldobj / stobj (not in upstream IL2C).
 // Roslyn emits them for generic code that reads or writes through `ref T`; after
 // monomorphization T is concrete, and they behave exactly like ldind / stind with the type
 // taken from the managed reference on the evaluation stack (ECMA-335 III.4.13, III.4.29).
@@ -33,7 +33,7 @@ namespace IL2C.ILConverters
 
 namespace IL2C.ILConverters
 {
-    // MonoGame Retro Toolkit addition: ldelem <T> (ldelem.any). C# emits it for every array of
+    // MonoGame Homebrew Toolkit addition: ldelem <T> (ldelem.any). C# emits it for every array of
     // structs (Vector2[] a; a[i]) and for T[] in generic code. Upstream only had the typed forms.
     internal sealed class Ldelem_anyConverter : InlineTypeConverter
     {

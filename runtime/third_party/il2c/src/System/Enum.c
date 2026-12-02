@@ -13,7 +13,7 @@
 /////////////////////////////////////////////////////////////
 // System.Enum
 
-// MonoGame Retro Toolkit (fix 66): the names. The translator writes them after the enum's
+// MonoGame Homebrew Toolkit (fix 66): the names. The translator writes them after the enum's
 // runtime type information (TypeHelperWriter): a count (bit 31: [Flags]), then pairs of value
 // and UTF-8 name in declaration order. The boxed value follows the System_ValueType header.
 

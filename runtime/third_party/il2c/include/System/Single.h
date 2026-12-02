@@ -39,7 +39,7 @@ extern /* virtual */ int32_t System_Single_GetHashCode(float* this__);
 extern bool System_Single_Equals__System_Single(float* this__, float obj);
 extern /* virtual */ bool System_Single_Equals__System_Object(float* this__, System_Object* obj);
 extern /* static */ bool System_Single_TryParse__System_String_System_Single_REF(System_String* s, float* result);
-// MonoGame Retro Toolkit (src/System/MgrtNumbers.c)
+// MonoGame Homebrew Toolkit (src/System/MgrtNumbers.c)
 extern /* static */ bool System_Single_IsNaN__System_Single(float f);
 extern /* static */ bool System_Single_IsInfinity__System_Single(float f);
 extern /* static */ bool System_Single_IsPositiveInfinity__System_Single(float f);

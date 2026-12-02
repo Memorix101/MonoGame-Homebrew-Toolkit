@@ -46,7 +46,7 @@ extern /* virtual */ int32_t System_String_GetHashCode(System_String* this__);
 extern /* static */ System_String* System_String_Concat__System_String_System_String(System_String* str0, System_String* str1);
 extern /* static */ System_String* System_String_Concat__System_Object_System_Object(System_Object* arg0, System_Object* arg1);
 extern /* static */ System_String* System_String_Concat__System_String_System_String_System_String(System_String* str0, System_String* str1, System_String* str2);
-// MonoGame Retro Toolkit additions (null counts as "", as in .NET):
+// MonoGame Homebrew Toolkit additions (null counts as "", as in .NET):
 extern /* static */ System_String* System_String_Concat__System_String_System_String_System_String_System_String(System_String* str0, System_String* str1, System_String* str2, System_String* str3);
 extern /* static */ System_String* System_String_Concat__System_Array__System_String(il2c_arraytype(System_String)* values);
 extern System_String* System_String_Substring__System_Int32(System_String* this__, int32_t startIndex);
@@ -54,14 +54,14 @@ extern System_String* System_String_Substring__System_Int32_System_Int32(System_
 extern wchar_t System_String_get_Chars__System_Int32(System_String* this__, int32_t index);
 extern int32_t System_String_get_Length(System_String* this__);
 extern /* static */ bool System_String_IsNullOrWhiteSpace__System_String(System_String* value);
-// MonoGame Retro Toolkit addition:
+// MonoGame Homebrew Toolkit addition:
 extern /* static */ bool System_String_IsNullOrEmpty__System_String(System_String* value);
 extern /* static */ System_String* System_String_Format__System_String_System_Object(System_String* format, System_Object* arg0);
 extern /* static */ System_String* System_String_Format__System_String_System_Object_System_Object(System_String* format, System_Object* arg0, System_Object* arg1);
 extern /* static */ System_String* System_String_Format__System_String_System_Object_System_Object_System_Object(System_String* format, System_Object* arg0, System_Object* arg1, System_Object* arg2);
 extern System_String* System_String_Format__System_String_System_Array__System_Object(System_String* format, /* params */ il2c_arraytype(System_Object)* args);
     
-// MonoGame Retro Toolkit: members the IL2C runtime lacks (src/System/MgrtString.c).
+// MonoGame Homebrew Toolkit: members the IL2C runtime lacks (src/System/MgrtString.c).
 extern int32_t System_String_IndexOf__System_Char(System_String* this__, wchar_t value);
 extern int32_t System_String_IndexOf__System_Char_System_Int32(System_String* this__, wchar_t value, int32_t startIndex);
 extern int32_t System_String_IndexOf__System_String(System_String* this__, System_String* value);
@@ -101,7 +101,7 @@ extern il2c_arraytype(System_String)* System_String_Split__System_String_System_
 extern /* static */ int32_t System_String_Compare__System_String_System_String(System_String* strA, System_String* strB);
 extern /* static */ int32_t System_String_CompareOrdinal__System_String_System_String(System_String* strA, System_String* strB);
 extern int32_t System_String_CompareTo__System_String(System_String* this__, System_String* strB);
-// MonoGame Retro Toolkit: the constructors return the new string (src/System/MgrtString.c).
+// MonoGame Homebrew Toolkit: the constructors return the new string (src/System/MgrtString.c).
 extern System_String* System_String__ctor__System_Array__System_Char_System_Int32_System_Int32(il2c_arraytype(System_Char)* value, int32_t startIndex, int32_t length);
 extern System_String* System_String__ctor__System_Array__System_Char(il2c_arraytype(System_Char)* value);
 extern System_String* System_String__ctor__System_Char_System_Int32(wchar_t c, int32_t count);
@@ -176,7 +176,7 @@ typedef const struct
 #endif
 
 
-// MonoGame Retro Toolkit (fix 62): StringComparison overloads (the enum as int32_t)
+// MonoGame Homebrew Toolkit (fix 62): StringComparison overloads (the enum as int32_t)
 extern int32_t System_String_Compare__System_String_System_String_System_StringComparison(System_String* strA, System_String* strB, int32_t comparison);
 extern int32_t System_String_Compare__System_String_System_String_System_Boolean(System_String* strA, System_String* strB, bool ignoreCase);
 extern bool System_String_Equals__System_String_System_String_System_StringComparison(System_String* a, System_String* b, int32_t comparison);

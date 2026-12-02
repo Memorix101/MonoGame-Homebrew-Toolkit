@@ -51,7 +51,7 @@ namespace IL2C.ILConverters
 
                 // Store into RuntimeFieldHandle structure.
                 return (extractContext, _) => new[] {
-                    // MonoGame Retro Toolkit (fix 65): the size of the C array, not of the CLR data:
+                    // MonoGame Homebrew Toolkit (fix 65): the size of the C array, not of the CLR data:
                     //   the declared values are written in the C element type (wchar_t is 4 bytes on
                     //   Linux, so "new[] { 'R', 'I', 'F', 'F' }" got only the first two chars).
                     string.Format(
@@ -64,7 +64,7 @@ namespace IL2C.ILConverters
                         declaredValueName) };
             }
 
-            // MonoGame Retro Toolkit (fix 41): typeof(T) is "ldtoken T; call Type.GetTypeFromHandle".
+            // MonoGame Homebrew Toolkit (fix 41): typeof(T) is "ldtoken T; call Type.GetTypeFromHandle".
             if (member is ITypeInformation type)
             {
                 var typeSymbol = decodeContext.PushStack(

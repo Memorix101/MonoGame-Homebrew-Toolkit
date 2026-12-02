@@ -1,4 +1,4 @@
-// System.Text.StringBuilder for the MonoGame Retro Toolkit (.NET 8 API, subset).
+// System.Text.StringBuilder for the MonoGame Homebrew Toolkit (.NET 8 API, subset).
 //
 // A char buffer that grows by doubling (.NET uses a chain of chunks; observable behaviour is
 // the same). Numbers are appended with their ToString(), as in .NET with the invariant

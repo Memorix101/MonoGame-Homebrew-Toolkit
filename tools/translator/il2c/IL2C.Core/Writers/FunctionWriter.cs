@@ -706,7 +706,7 @@ namespace IL2C.Writers
                 if (method.PInvokeInformation != null &&
                     method.PInvokeInformation.Module.Name == "__Internal")
                 {
-                    // MonoGame Retro Toolkit: DllImport("__Internal") is a statically linked C function.
+                    // MonoGame Homebrew Toolkit: DllImport("__Internal") is a statically linked C function.
                     // Declare it and call it directly, no dynamic symbol lookup (consoles have none).
                     var interopParameters = (method.Parameters.Length >= 1) ?
                         string.Join(", ", method.Parameters.Select(p => p.TargetType.CLanguageInteropTypeName)) :

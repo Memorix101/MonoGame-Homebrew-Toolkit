@@ -1,4 +1,4 @@
-// System.Collections.Generic.Queue<T> and Stack<T> for the MonoGame Retro Toolkit, as .NET:
+// System.Collections.Generic.Queue<T> and Stack<T> for the MonoGame Homebrew Toolkit, as .NET:
 // Queue is a circular buffer that grows to max(2 x capacity, capacity + 4); Stack starts with
 // 4 slots and doubles, and enumerates from the top. Both throw InvalidOperationException when
 // empty and when modified during enumeration.

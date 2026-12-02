@@ -1,4 +1,4 @@
-// System.Diagnostics.Stopwatch for the MonoGame Retro Toolkit (.NET 8 API). Ticks of the
+// System.Diagnostics.Stopwatch for the MonoGame Homebrew Toolkit (.NET 8 API). Ticks of the
 // runtime's monotonic microsecond clock (mgrt_bcl_timestamp_us): Frequency is 1 000 000,
 // IsHighResolution true. Elapsed converts to TimeSpan ticks (100 ns) as .NET does.
 

@@ -81,7 +81,7 @@ bool mgrt_plat_save_store(const void *data, uint32_t size)
 
     memset(&pkg, 0, sizeof(pkg));
     strncpy(pkg.desc_short, MGRT_GAME_NAME, sizeof(pkg.desc_short) - 1);
-    strncpy(pkg.desc_long, "Saved game (MonoGame Retro Toolkit)", sizeof(pkg.desc_long) - 1);
+    strncpy(pkg.desc_long, "MonoGame Homebrew Toolkit save", sizeof(pkg.desc_long) - 1);
     strncpy(pkg.app_id, "MGRT", sizeof(pkg.app_id) - 1);
     /* a 32x32 icon, 4 bits per pixel: a frame of colour 1 on colour 0 */
     for (i = 0; i < 32 * 32; i++) {

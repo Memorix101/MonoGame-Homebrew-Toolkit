@@ -52,7 +52,7 @@ namespace IL2C.Writers
                             Select(method => method.ReturnType)).
                         Concat(methods.
                             SelectMany(method => method.Parameters.Select(parameter => parameter.TargetType))).
-                        // MonoGame Retro Toolkit: method bodies only of translated types (onlyPublic is
+                        // MonoGame Homebrew Toolkit: method bodies only of translated types (onlyPublic is
                         // set for external ones). Reading .NET 8's bodies failed on function
                         // pointer types, and they are never translated anyway.
                         Concat(onlyPublic ? Enumerable.Empty<ITypeInformation>() : methods.
@@ -86,7 +86,7 @@ namespace IL2C.Writers
             }
         }
 
-        // MonoGame Retro Toolkit fix: a real topological order. Upstream inserted each type next to
+        // MonoGame Homebrew Toolkit fix: a real topological order. Upstream inserted each type next to
         // the last one it depended on, which misses transitive dependencies (Texture2D came
         // before Texture, whose vtable typedef it uses). In a header a type needs before it:
         // its base type (vtable typedef, layout) and the value types of its instance fields

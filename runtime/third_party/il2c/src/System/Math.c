@@ -1,4 +1,4 @@
-// MonoGame Retro Toolkit addition: System.Math natives (not in upstream IL2C).
+// MonoGame Homebrew Toolkit addition: System.Math natives (not in upstream IL2C).
 // Behavior follows .NET: Round is banker's rounding (MidpointRounding.ToEven),
 // Min/Max propagate NaN, Abs(int.MinValue) would throw OverflowException in .NET (not checked here).
 
@@ -45,7 +45,7 @@ int32_t System_Math_Sign__System_Int32(int32_t value) { return (value > 0) - (va
 int32_t System_Math_Sign__System_Single(float value) { return (value > 0.0f) - (value < 0.0f); }
 int32_t System_Math_Sign__System_Double(double value) { return (value > 0.0) - (value < 0.0); }
 
-// MonoGame Retro Toolkit addition (fix 57): Math.Clamp as .NET (NaN stays NaN; min > max is
+// MonoGame Homebrew Toolkit addition (fix 57): Math.Clamp as .NET (NaN stays NaN; min > max is
 // an ArgumentException in .NET, here the bounds are used as given).
 int32_t System_Math_Clamp__System_Int32_System_Int32_System_Int32(int32_t value, int32_t min, int32_t max)
 {

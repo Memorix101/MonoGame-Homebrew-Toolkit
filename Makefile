@@ -1,4 +1,4 @@
-# MonoGame Retro Toolkit, top-level build (mirrors the Godot Retro Runtime's targets; grows with
+# MonoGame Homebrew Toolkit, top-level build (mirrors the Godot Retro Runtime's targets; grows with
 # the milestones).
 #
 #   make            tools: IL2C, mgrtlink, mgrtscan, mini BCL
@@ -407,7 +407,7 @@ ifeq ($(PLATFORM),wii)
 $(GAME_EXE): $(GAME_LINKED)
 	@mkdir -p $(dir $@)
 	$(DEVKITPRO)/tools/bin/elf2dol $< $@
-	printf '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<app version="1">\n  <name>%s</name>\n  <coder>MonoGame Retro Toolkit</coder>\n  <short_description>Translated by the MonoGame Retro Toolkit</short_description>\n</app>\n' '$(GAME)' > $(GAME_APP)/meta.xml
+	printf '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<app version="1">\n  <name>%s</name>\n  <coder>MonoGame Homebrew Toolkit</coder>\n  <short_description>Translated by the MonoGame Homebrew Toolkit</short_description>\n</app>\n' '$(GAME)' > $(GAME_APP)/meta.xml
 endif
 
 # GC stress test (PC): a collection at every allocation, and collected objects keep their

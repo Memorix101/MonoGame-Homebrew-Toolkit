@@ -6,7 +6,7 @@
  
 -            _graphics.PreferredBackBufferWidth = 1280;
 -            _graphics.PreferredBackBufferHeight = 720;
-+            // MonoGame Retro Toolkit (Dreamcast variant): the consoles' 640x480
++            // MonoGame Homebrew Toolkit (Dreamcast variant): the consoles' 640x480
 +            _graphics.PreferredBackBufferWidth = 640;
 +            _graphics.PreferredBackBufferHeight = 480;
              _graphics.ApplyChanges();
@@ -60,7 +60,7 @@
              base.Update(gameTime);
          }
  
-+        // MonoGame Retro Toolkit (Dreamcast variant): the gamepad as well as the keyboard.
++        // MonoGame Homebrew Toolkit (Dreamcast variant): the gamepad as well as the keyboard.
 +        // A or the right trigger = W (full speed), left stick / D-pad = A, D (turn), Up, Down.
 +        private static bool Pressed(Keys key)
 +        {
@@ -86,7 +86,7 @@
  
          // https://gamedev.stackexchange.com/a/2733/67587
          // https://gamedev.stackexchange.com/q/108104/67587 - better performance
-+        // MonoGame Retro Toolkit (Dreamcast variant): the min/max of each mesh's vertices is the
++        // MonoGame Homebrew Toolkit (Dreamcast variant): the min/max of each mesh's vertices is the
 +        // same in every frame; it is computed once per model and then only transformed, as before.
 +        private static readonly System.Collections.Generic.Dictionary<Model, Vector3[]> meshBounds =
 +            new System.Collections.Generic.Dictionary<Model, Vector3[]>();

@@ -47,7 +47,7 @@ extern void System_Exception__ctor(System_Exception* this__);
 extern void System_Exception__ctor__System_String(System_Exception* this__, System_String* message);
 
 extern System_String* System_Exception_get_Message(System_Exception* this__);
-// MonoGame Retro Toolkit: was defined in Exception.c but not declared; vtables of derived types need it.
+// MonoGame Homebrew Toolkit: was defined in Exception.c but not declared; vtables of derived types need it.
 extern System_String* System_Exception_ToString(System_Exception* this__);
 
 #ifdef __cplusplus

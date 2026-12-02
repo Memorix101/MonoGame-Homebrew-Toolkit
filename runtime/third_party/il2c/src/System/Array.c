@@ -113,7 +113,7 @@ System_Array* il2c_new_array__(
 /////////////////////////////////////////////////
 // VTable and runtime type info declarations
 
-// MonoGame Retro Toolkit (fix 59): whether values of a type can hold references. Arrays of
+// MonoGame Homebrew Toolkit (fix 59): whether values of a type can hold references. Arrays of
 // value types without any (byte[], float[], Vector3[], vertex arrays) were marked element by
 // element, which made every collection walk all of them (61 ms per GC on the Dreamcast with a
 // few models loaded).
@@ -171,7 +171,7 @@ IL2C_RUNTIME_TYPE_BEGIN(
 IL2C_RUNTIME_TYPE_END();
 
 /////////////////////////////////////////////////
-// MonoGame Retro Toolkit (fix 69): isinst/castclass to an array type: an array whose element
+// MonoGame Homebrew Toolkit (fix 69): isinst/castclass to an array type: an array whose element
 // type is the target's (exact; no array covariance).
 
 void* mgrt_array_isinst(void* pReference, IL2C_RUNTIME_TYPE elementType, bool check)

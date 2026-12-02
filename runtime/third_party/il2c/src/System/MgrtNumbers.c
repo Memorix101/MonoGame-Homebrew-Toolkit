@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////
 //
-// MonoGame Retro Toolkit additions to the IL2C runtime (fix 46): Array.Copy / Array.Clear,
+// MonoGame Homebrew Toolkit additions to the IL2C runtime (fix 46): Array.Copy / Array.Clear,
 // Single/Double IsNaN / IsInfinity / IsFinite / Parse, Environment.Exit.
 //
 ////////////////////////////////////////////////////////////////////////////
@@ -238,7 +238,7 @@ int32_t System_Environment_get_ProcessorCount(void) { return 1; }
 IL2C_CONST_STRING(mgrt_newline__, L"\n");
 System_String* System_Environment_get_NewLine(void) { return mgrt_newline__; }
 
-// MonoGame Retro Toolkit (fix 61): the bit patterns of float/double for the mini BCL's
+// MonoGame Homebrew Toolkit (fix 61): the bit patterns of float/double for the mini BCL's
 // BitConverter and BinaryReader/BinaryWriter (C# cannot reinterpret without unsafe code).
 int32_t mgrt_single_bits(float value) { int32_t bits; memcpy(&bits, &value, 4); return bits; }
 float mgrt_bits_single(int32_t bits) { float value; memcpy(&value, &bits, 4); return value; }

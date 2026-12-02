@@ -6,7 +6,7 @@
              Content.RootDirectory = "Content";
 -            graphics.PreferredBackBufferHeight = 1080;
 -            graphics.PreferredBackBufferWidth = 1920;
-+            // MonoGame Retro Toolkit: 640x480, the game screen without the arcade cabinet frame.
++            // MonoGame Homebrew Toolkit: 640x480, the game screen without the arcade cabinet frame.
 +            graphics.PreferredBackBufferHeight = 480;
 +            graphics.PreferredBackBufferWidth = 640;
              Window.Title = "MonoGame Space Invaders"; //Know DesktopGL issue :(

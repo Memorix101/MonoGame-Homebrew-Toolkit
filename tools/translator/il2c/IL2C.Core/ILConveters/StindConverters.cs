@@ -30,13 +30,13 @@ namespace IL2C.ILConverters
             if (siReference.TargetType.IsByReference)
             {
                 var dereferencedType = siReference.TargetType.ElementType;
-                // MonoGame Retro Toolkit: stind.r4/r8 store any F value (IL2C keeps float sums as
+                // MonoGame Homebrew Toolkit: stind.r4/r8 store any F value (IL2C keeps float sums as
                 // double on its stack), and stind.i1/i2/i4 store an int32 into smaller integers or
                 // enums (ECMA-335 III.3.62: the value is converted to the type of the location).
                 var convertible =
                     (dereferencedType.IsFloatStackFriendlyType && siValue.TargetType.IsFloatStackFriendlyType) ||
                     ((dereferencedType.IsInt32StackFriendlyType || dereferencedType.IsEnum) && siValue.TargetType.IsInt32StackFriendlyType) ||
-                    // MonoGame Retro Toolkit (fix 69): null into a reference location of any type
+                    // MonoGame Homebrew Toolkit (fix 69): null into a reference location of any type
                     // (default(T) for an array T: IsAssignableFrom has no rule for arrays and null)
                     (!dereferencedType.IsValueType && siValue.TargetType.Equals(decodeContext.PrepareContext.MetadataContext.UntypedReferenceType));
                 if (!convertible && dereferencedType.IsAssignableFrom(siValue.TargetType) == false)

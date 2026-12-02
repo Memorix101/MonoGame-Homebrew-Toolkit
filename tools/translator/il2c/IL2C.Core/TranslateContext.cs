@@ -219,7 +219,7 @@ namespace IL2C
                         rhsType.MangledUniqueName,
                         rhsExpression);
                 }
-                // IBase <-- IDerived (MonoGame Retro Toolkit, fix 53): an interface reference
+                // IBase <-- IDerived (MonoGame Homebrew Toolkit, fix 53): an interface reference
                 // points at the vptr of its own interface; the base interface's vptr is another
                 // field of the object. il2c_isinst__ finds it (it takes interface references).
                 // (Not for the receiver of an interface call: there IL2C passes the object
@@ -289,7 +289,7 @@ namespace IL2C
                         rhsExpression);
                 }
             }
-            // MonoGame Retro Toolkit: intValue = enumValue / enumValue = otherEnumValue. On the evaluation
+            // MonoGame Homebrew Toolkit: intValue = enumValue / enumValue = otherEnumValue. On the evaluation
             // stack an enum is its underlying integer (ECMA-335 I.8.5.2); Roslyn stores
             // enum values into int32 locals and back (foreach over Buttons[], flags arithmetic).
             else if (rhsType.IsEnum && (lhsType.IsNumericPrimitive || lhsType.IsEnum))

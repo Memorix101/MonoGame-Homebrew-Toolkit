@@ -1,4 +1,4 @@
-// MonoGame Retro Toolkit: bare single-threaded platform (Dreamcast, PSP, Wii).
+// MonoGame Homebrew Toolkit: bare single-threaded platform (Dreamcast, PSP, Wii).
 // Selected with -DIL2C_RETRO. No threads, no signals, no dynamic loading.
 
 #ifndef IL2C_PRIVATE_RETRO_H__

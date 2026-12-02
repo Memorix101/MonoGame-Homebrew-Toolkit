@@ -106,7 +106,7 @@ namespace Microsoft.Xna.Framework.Graphics
 			Texture2D texture, List<Rectangle> glyphBounds, List<Rectangle> cropping, List<char> characters,
 			int lineSpacing, float spacing, List<Vector3> kerning, char? defaultCharacter)
 		{
-			Characters = new ReadOnlyCollection<char>(characters); // MonoGame Retro Toolkit: the List, not characters.ToArray() (arrays do not implement IList<T> yet)
+			Characters = new ReadOnlyCollection<char>(characters); // MonoGame Homebrew Toolkit: the List, not characters.ToArray() (arrays do not implement IList<T> yet)
 			_texture = texture;
 			LineSpacing = lineSpacing;
 			Spacing = spacing;

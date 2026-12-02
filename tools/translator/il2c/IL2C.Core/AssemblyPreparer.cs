@@ -243,7 +243,7 @@ namespace IL2C
 
             Debug.Assert(method.HasBody);
 
-            // MonoGame Retro Toolkit: name the method in every error.
+            // MonoGame Homebrew Toolkit: name the method in every error.
             try
             {
                 return PrepareMethodBody(

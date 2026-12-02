@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////
 //
-// MonoGame Retro Toolkit addition to the IL2C runtime (fix 46): System.Environment, the members
+// MonoGame Homebrew Toolkit addition to the IL2C runtime (fix 46): System.Environment, the members
 // games use (src/System/MgrtNumbers.c).
 //
 ////////////////////////////////////////////////////////////////////////////

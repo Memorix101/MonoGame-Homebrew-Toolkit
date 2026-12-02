@@ -102,7 +102,7 @@ namespace IL2C.ILConverters
 
             Debug.Assert(thisSymbol != null);
 
-            // MonoGame Retro Toolkit (fix 47): the new object's symbol is the stack slot of the first
+            // MonoGame Homebrew Toolkit (fix 47): the new object's symbol is the stack slot of the first
             // argument; when that argument has the same type it is the same C variable, and the
             // allocation overwrote it before the constructor read it (new Vertices(vertices)).
             // Such arguments are copied to a variable of a free slot first (in the GC frame).
@@ -209,7 +209,7 @@ namespace IL2C.ILConverters
                 };
             }
 
-            // MonoGame Retro Toolkit (fix 36): strings are immutable and allocated by the runtime, so
+            // MonoGame Homebrew Toolkit (fix 36): strings are immutable and allocated by the runtime, so
             // "newobj System.String::.ctor(...)" calls a runtime function of the constructor's
             // name that takes the arguments (without "this") and returns the new string.
             if (type.IsStringType)
@@ -320,7 +320,7 @@ namespace IL2C.ILConverters
 
             var symbol = decodeContext.PushStack(elementType.MakeArray());
 
-            // MonoGame Retro Toolkit (fix 70): arrays of arrays (T[][], List<T[]>): array types
+            // MonoGame Homebrew Toolkit (fix 70): arrays of arrays (T[][], List<T[]>): array types
             //   have no runtime type, so the elements are typed System.Array (references).
             if (elementType.IsArray)
             {

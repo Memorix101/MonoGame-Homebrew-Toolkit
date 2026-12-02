@@ -69,7 +69,7 @@ namespace IL2C.ILConverters
         public override ExpressionEmitter Prepare(DecodeContext decodeContext)
         {
             return StelemConverterUtilities.Prepare(
-                // MonoGame Retro Toolkit (fix 67): bool[] is stored with stelem.i1.
+                // MonoGame Homebrew Toolkit (fix 67): bool[] is stored with stelem.i1.
                 elementValueType => elementValueType.IsNumericPrimitive || elementValueType.IsBooleanType,
                 (elementType, elementValueType) => elementType.IsInt32StackFriendlyType || elementType.IsIntPtrStackFriendlyType,
                 arrayType => arrayType.MangledUniqueName,
@@ -85,7 +85,7 @@ namespace IL2C.ILConverters
         public override ExpressionEmitter Prepare(DecodeContext decodeContext)
         {
             return StelemConverterUtilities.Prepare(
-                // MonoGame Retro Toolkit (fix 67): char[] is stored with stelem.i2.
+                // MonoGame Homebrew Toolkit (fix 67): char[] is stored with stelem.i2.
                 elementValueType => elementValueType.IsNumericPrimitive || elementValueType.IsCharType,
                 (elementType, elementValueType) => elementType.IsInt32StackFriendlyType || elementType.IsIntPtrStackFriendlyType,
                 arrayType => arrayType.MangledUniqueName,

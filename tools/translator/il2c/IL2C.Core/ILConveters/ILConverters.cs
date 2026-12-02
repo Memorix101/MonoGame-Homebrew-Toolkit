@@ -295,7 +295,7 @@ namespace IL2C.ILConverters
                 operand;
             var symbol = decodeContext.PushStack(resultType);
 
-            // MonoGame Retro Toolkit (fix 69): to an array type. Arrays have no runtime type of
+            // MonoGame Homebrew Toolkit (fix 69): to an array type. Arrays have no runtime type of
             //   their own in IL2C; the runtime compares the element type (mgrt_array_isinst).
             if (operand.IsArray && !operand.IsAssignableFrom(si.TargetType))
             {

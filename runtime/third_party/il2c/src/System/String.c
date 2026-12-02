@@ -599,7 +599,7 @@ System_String* System_String_Concat__System_String_System_String_System_String(S
     il2c_return_with_objref(pString);
 }
 
-// MonoGame Retro Toolkit: concatenation of n strings; NULL counts as "" (String.Concat in .NET).
+// MonoGame Homebrew Toolkit: concatenation of n strings; NULL counts as "" (String.Concat in .NET).
 static System_String* mgrt_concat_n__(System_String* const* parts, intptr_t count)
 {
     uintptr_t total = 0;
@@ -1255,7 +1255,7 @@ IL2C_RUNTIME_TYPE_BEGIN(
     0, 0)
 IL2C_RUNTIME_TYPE_END();
 
-// MonoGame Retro Toolkit addition.
+// MonoGame Homebrew Toolkit addition.
 bool System_String_IsNullOrEmpty__System_String(System_String* value)
 {
     return value == NULL || value->string_body__[0] == L'\0';

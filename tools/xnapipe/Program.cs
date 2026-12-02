@@ -1,4 +1,4 @@
-// xnapipe: content pipeline of the MonoGame Retro Toolkit.
+// xnapipe: content pipeline of the MonoGame Homebrew Toolkit.
 //
 //   xnapipe --platform pc|dreamcast --content <dir with Content.mgcb> --out <package.xpk>
 //           [--assets <file>] [--files <file>]

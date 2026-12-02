@@ -22,7 +22,7 @@ extern "C" {
 // System.Type
 
 typedef struct System_Type System_Type;
-// MonoGame Retro Toolkit (fix 71): Type.Name/Namespace are MemberInfo's; IL2C casts to it.
+// MonoGame Homebrew Toolkit (fix 71): Type.Name/Namespace are MemberInfo's; IL2C casts to it.
 typedef struct System_Reflection_MemberInfo System_Reflection_MemberInfo;
 
 typedef const struct
@@ -49,7 +49,7 @@ IL2C_DECLARE_RUNTIME_TYPE(System_Type);
 extern /* virtual */ System_String* System_Type_ToString(System_Type* this__);
 extern /* virtual */ int32_t System_Type_GetHashCode(System_Type* this__);
 extern bool System_Type_Equals__System_Type(System_Type* this__, System_Type* obj);
-// MonoGame Retro Toolkit: Type == and !=.
+// MonoGame Homebrew Toolkit: Type == and !=.
 extern /* static */ bool System_Type_op_Equality__System_Type_System_Type(System_Type* left, System_Type* right);
 extern /* static */ bool System_Type_op_Inequality__System_Type_System_Type(System_Type* left, System_Type* right);
 extern /* virtual */ bool System_Type_Equals__System_Object(System_Type* this__, System_Object* obj);

@@ -1,4 +1,4 @@
-// System.Nullable<T> (T?) for the MonoGame Retro Toolkit.
+// System.Nullable<T> (T?) for the MonoGame Homebrew Toolkit.
 //
 // Not covered: the CLR's special boxing of nullables (boxing an empty T? gives null, a full
 // one boxes the T). After monomorphization `box Nullable(T)` boxes the struct itself.

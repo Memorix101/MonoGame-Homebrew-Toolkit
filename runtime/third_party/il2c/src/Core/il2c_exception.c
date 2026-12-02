@@ -125,7 +125,7 @@ static il2c_noreturn__ void il2c_throw_internal__(
         (il2c_get_header__(ex))->type->pTypeName,
         (ex->message__->string_body__ != NULL) ? ex->message__->string_body__ : L"");
 
-    // MonoGame Retro Toolkit: always say what went wrong (stdout is the serial port on the consoles).
+    // MonoGame Homebrew Toolkit: always say what went wrong (stdout is the serial port on the consoles).
     {
         const wchar_t* message = (ex->message__ != NULL && ex->message__->string_body__ != NULL) ? ex->message__->string_body__ : L"";
         char text[256];
@@ -139,7 +139,7 @@ static il2c_noreturn__ void il2c_throw_internal__(
     il2c_invoke_unhandled_exception_on_the_current_domain__((System_Object*)ex);
 
 #if defined(IL2C_RETRO)
-    // MonoGame Retro Toolkit (fix 72): the consoles have no debugger to break into (debug_break
+    // MonoGame Homebrew Toolkit (fix 72): the consoles have no debugger to break into (debug_break
     // does nothing there and this function would return): the program ends, as on .NET.
     exit(1);
 #endif

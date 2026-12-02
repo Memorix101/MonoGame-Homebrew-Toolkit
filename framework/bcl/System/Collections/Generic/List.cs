@@ -1,4 +1,4 @@
-// System.Collections.Generic.List<T> for the MonoGame Retro Toolkit.
+// System.Collections.Generic.List<T> for the MonoGame Homebrew Toolkit.
 //
 // Same observable behavior as .NET for the members provided: growth by doubling (initial
 // capacity 4), Remove keeps order, Sort is .NET's introsort (ArraySortHelper, same order as .NET, not stable), the enumerator

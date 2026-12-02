@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////
 //
-// MonoGame Retro Toolkit addition to the IL2C runtime (see tools/translator/il2c/README.md):
+// MonoGame Homebrew Toolkit addition to the IL2C runtime (see tools/translator/il2c/README.md):
 // Int32/Int64/UInt32 ToString(string format), as .NET formats integers with the invariant
 // culture (games run with en-US numbers on every console).
 //

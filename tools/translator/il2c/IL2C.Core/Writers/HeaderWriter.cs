@@ -110,7 +110,7 @@ namespace IL2C.Writers
                         // If virtual method collection doesn't contain newslot method at this declared type:
                         if (!type.DeclaredNewslotMethods.Any(method => method.DeclaringType.Equals(type)))
                         {
-                            // MonoGame Retro Toolkit (fix 42): an interface without methods (a marker
+                            // MonoGame Homebrew Toolkit (fix 42): an interface without methods (a marker
                             // such as IVertexType) has no base type; its vtable is Object's layout.
                             if (type.BaseType == null && !type.IsInterface)
                                 throw new InvalidProgramSequenceException(
@@ -333,7 +333,7 @@ namespace IL2C.Writers
                         var values = TypeUtilities.ResourceDataToSpecificArray(information.ResourceData, elementType);
 
                         var lhs = targetType.GetCLanguageTypeName(information.SymbolName, true);
-                        // MonoGame Retro Toolkit (fix 65): declare the length, so that ldtoken can take
+                        // MonoGame Homebrew Toolkit (fix 65): declare the length, so that ldtoken can take
                         // sizeof (the C element can be larger than the CLR one: wchar_t for char).
                         if (lhs.EndsWith("[]"))
                             lhs = lhs.Substring(0, lhs.Length - 2) + "[" + values.Length + "]";

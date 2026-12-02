@@ -129,7 +129,7 @@ IL2C_RUNTIME_TYPE_BEGIN(
     0, 0)
 IL2C_RUNTIME_TYPE_END();
 
-// MonoGame Retro Toolkit: Type == and != (reference equality first, then Equals(Type)).
+// MonoGame Homebrew Toolkit: Type == and != (reference equality first, then Equals(Type)).
 bool System_Type_op_Equality__System_Type_System_Type(System_Type* left, System_Type* right)
 {
     if (left == right) return true;
@@ -143,7 +143,7 @@ bool System_Type_op_Inequality__System_Type_System_Type(System_Type* left, Syste
 }
 
 /////////////////////////////////////////////////
-// MonoGame Retro Toolkit (fix 71): Type.Name, Namespace; FullName and ToString of generic types.
+// MonoGame Homebrew Toolkit (fix 71): Type.Name, Namespace; FullName and ToString of generic types.
 // Runtime type names are .NET's for plain and nested types ("A.B+C"); the generic copies
 // mgrtlink makes are named "A.List(Int32)". .NET's names: Name "List`1", FullName
 // "A.List`1[[...]]" (here with the arguments as the copy names them, without assemblies),

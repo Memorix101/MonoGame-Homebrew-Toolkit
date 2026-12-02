@@ -1,4 +1,4 @@
-// System.Collections.Generic.HashSet<T> for the MonoGame Retro Toolkit.
+// System.Collections.Generic.HashSet<T> for the MonoGame Homebrew Toolkit.
 //
 // Built like Dictionary<TKey, TValue> here (and .NET's HashSet): chains over an entry array
 // with a free list, prime capacities, so enumeration order is insertion order as long as

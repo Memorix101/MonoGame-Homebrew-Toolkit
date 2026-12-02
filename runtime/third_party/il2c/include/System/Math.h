@@ -1,4 +1,4 @@
-// MonoGame Retro Toolkit addition: System.Math natives (not in upstream IL2C).
+// MonoGame Homebrew Toolkit addition: System.Math natives (not in upstream IL2C).
 // Only static methods; System.Math has no instances.
 
 #ifndef System_Math_H__

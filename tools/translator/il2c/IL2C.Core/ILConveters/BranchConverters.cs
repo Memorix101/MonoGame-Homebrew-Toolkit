@@ -238,7 +238,7 @@ namespace IL2C.ILConverters
         public override ExpressionEmitter Prepare(
             ICodeInformation operand, DecodeContext decodeContext)
         {
-            return BranchExpressionUtilities.ApplyBinary(operand, "<=", decodeContext);   // MonoGame Retro Toolkit fix: upstream had ">"
+            return BranchExpressionUtilities.ApplyBinary(operand, "<=", decodeContext);   // MonoGame Homebrew Toolkit fix: upstream had ">"
         }
     }
 
@@ -249,7 +249,7 @@ namespace IL2C.ILConverters
         public override ExpressionEmitter Prepare(
             ICodeInformation operand, DecodeContext decodeContext)
         {
-            return BranchExpressionUtilities.ApplyBinary(operand, "<=", decodeContext);   // MonoGame Retro Toolkit fix: upstream had ">"
+            return BranchExpressionUtilities.ApplyBinary(operand, "<=", decodeContext);   // MonoGame Homebrew Toolkit fix: upstream had ">"
         }
     }
 

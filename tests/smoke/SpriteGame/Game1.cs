@@ -102,7 +102,7 @@ namespace SpriteGame
 
             // 6. Text
             batch.Begin();
-            batch.DrawString(font, "SpriteFont: Hello, MonoGame Retro Toolkit!", new Vector2(10, 380), Color.White);
+            batch.DrawString(font, "SpriteFont: Hello, MonoGame Homebrew Toolkit!", new Vector2(10, 380), Color.White);
             batch.DrawString(font, "two\nlines", new Vector2(10, 410), Color.Yellow);
             batch.DrawString(font, "scaled", new Vector2(120, 405), Color.Cyan, 0f, Vector2.Zero, 1.5f, SpriteEffects.None, 0f);
             var size = font.MeasureString("rotated");

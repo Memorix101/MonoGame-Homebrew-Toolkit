@@ -309,7 +309,7 @@ IL2C_RUNTIME_TYPE_BEGIN(
     0)
 IL2C_RUNTIME_TYPE_END();
 
-// MonoGame Retro Toolkit (fix 43): Delegate.GetInvocationList, one delegate per entry of a
+// MonoGame Homebrew Toolkit (fix 43): Delegate.GetInvocationList, one delegate per entry of a
 // multicast delegate, in invocation order. mgrtlink calls it non-virtually (the runtime's
 // delegates have Object's vtable).
 il2c_arraytype(System_Delegate)* System_Delegate_GetInvocationList(System_Delegate* this__)

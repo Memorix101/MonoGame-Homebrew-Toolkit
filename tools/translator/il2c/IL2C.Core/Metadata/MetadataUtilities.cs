@@ -453,7 +453,7 @@ namespace IL2C.Metadata
                 }
 
                 // The arg0 type for virtual method has to ignore different types.
-                // MonoGame Retro Toolkit fix: all parameters must match. Upstream returned true when any
+                // MonoGame Homebrew Toolkit fix: all parameters must match. Upstream returned true when any
                 // one did (FirstOrDefault(r => r)), and arg0 always does for virtual methods, so
                 // Equals(Matrix) and Equals(object) counted as the same method.
                 return xps.
@@ -490,7 +490,7 @@ namespace IL2C.Metadata
                     ThenBy(method => method.Parameters.Any(p => p.IsParamArray) ? 1 : 0).
                     ThenBy(method => method.Parameters.Length).
                     ThenBy(method => method.IsReuseSlot ? 1 : 0).
-                    // MonoGame Retro Toolkit: upstream sorted by MethodSignatureComparer here, which is
+                    // MonoGame Homebrew Toolkit: upstream sorted by MethodSignatureComparer here, which is
                     // not a consistent order and made .NET's sort throw for types with many
                     // overloads (Vector2, Matrix). A key of the parameter types is a total order.
                     ThenBy(method => string.Join(",", method.Parameters.Select(p => p.TargetType?.FriendlyName ??

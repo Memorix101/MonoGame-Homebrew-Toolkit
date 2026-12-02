@@ -131,7 +131,7 @@ static void il2c_mark_handler_recursive__(void* pTarget, IL2C_RUNTIME_TYPE type,
     il2c_assert(pTarget != NULL);
     il2c_assert(type != NULL);
 
-    // MonoGame Retro Toolkit (fix 39): a type's mark targets are only its own fields; the fields
+    // MonoGame Homebrew Toolkit (fix 39): a type's mark targets are only its own fields; the fields
     // of the base classes are marked with the base types' targets. (Upstream did not, so
     // everything reachable only through a base class field was collected.) Fix 68: every base
     // class is visited, also one without fields of its own: its base may have some
@@ -448,7 +448,7 @@ static uintptr_t il2c_step3_sweep_garbage__(void)
 
         // Heap discarded.
 #if defined(MGRT_GC_POISON)
-        // Debug aid (MonoGame Retro Toolkit): keep the memory and break the vptr, so a use of a
+        // Debug aid (MonoGame Homebrew Toolkit): keep the memory and break the vptr, so a use of a
         // collected object crashes right there.
         *(void**)(((uint8_t*)pScheduledHeader) + sizeof(IL2C_REF_HEADER)) = (void*)(uintptr_t)0xDEADBEEFu;
 #else
@@ -528,7 +528,7 @@ void il2c_collect__(const char* pFile, int line)
 void il2c_collect__(void)
 #endif
 {
-    // MonoGame Retro Toolkit: profiling (runtime/core, weak: not linked in the poc)
+    // MonoGame Homebrew Toolkit: profiling (runtime/core, weak: not linked in the poc)
     extern bool g_mgrt_profile __attribute__((weak));
     extern uint64_t mgrt_plat_time_us(void) __attribute__((weak));
     extern void mgrt_profile_add(int slot, uint64_t us) __attribute__((weak));
@@ -698,7 +698,7 @@ void il2c_collect_for_final_shutdown__(void)
         {
             break;
         }
-        // MonoGame Retro Toolkit (fix 48): upstream loops until nothing remains, forever when an
+        // MonoGame Homebrew Toolkit (fix 48): upstream loops until nothing remains, forever when an
         // instance stays (the 2D Platformer hung after its last frame). Freeing at exit is
         // only tidiness; the process ends right after.
         if (++xrFinalRounds >= 4)

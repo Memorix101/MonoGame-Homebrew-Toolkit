@@ -22,7 +22,7 @@ namespace IL2C.ILConverters
 {
     internal static class CallConverterUtilities
     {
-        // MonoGame Retro Toolkit fix: the method of a type that implements `method`. Explicit
+        // MonoGame Homebrew Toolkit fix: the method of a type that implements `method`. Explicit
         // implementations (IEnumerable.GetEnumerator) first, then by name, parameters and
         // return type. Upstream matched name and parameters only and took List<T>'s public
         // GetEnumerator() (returning the struct enumerator) for IEnumerable.GetEnumerator().
@@ -292,7 +292,7 @@ namespace IL2C.ILConverters
                 if (isVirtualCall && method.IsVirtual && !method.IsSealed &&
                     receiverType != null && receiverType.IsInterface && method.DeclaringType.IsObjectType)
                 {
-                    // MonoGame Retro Toolkit: a System.Object method (GetHashCode, Equals, ToString)
+                    // MonoGame Homebrew Toolkit: a System.Object method (GetHashCode, Equals, ToString)
                     // called through an interface reference: back to the object, then its vtable.
                     callExpression = string.Format(
                         "{0}((System_Object*)il2c_adjusted_reference({1}))->vptr0__->{2}({3})",
@@ -305,7 +305,7 @@ namespace IL2C.ILConverters
                     receiverType != null && receiverType.IsInterface &&
                     method.DeclaringType.IsInterface && !receiverType.Equals(method.DeclaringType))
                 {
-                    // MonoGame Retro Toolkit: a method of a base interface called through a derived
+                    // MonoGame Homebrew Toolkit: a method of a base interface called through a derived
                     // interface (IEnumerator<T> -> IEnumerator.MoveNext). The derived interface's
                     // vtable has no slot for it, so cast to the base interface at runtime first.
                     callExpression = string.Format(
@@ -327,7 +327,7 @@ namespace IL2C.ILConverters
                     var slotIndex = methodsBySlots.
                         Select((entry, index) => entry.Item2.Any(m => m.Equals(method)) ? index : -1).
                         FirstOrDefault(index => index >= 0, -1);
-                    // MonoGame Retro Toolkit: report instead of "Sequence contains no matching element".
+                    // MonoGame Homebrew Toolkit: report instead of "Sequence contains no matching element".
                     if (slotIndex < 0)
                     {
                         throw new InvalidProgramSequenceException(

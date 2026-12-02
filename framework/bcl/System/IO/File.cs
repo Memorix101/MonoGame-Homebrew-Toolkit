@@ -1,4 +1,4 @@
-// System.IO.File, Directory, FileStream, Path (subset) for the MonoGame Retro Toolkit.
+// System.IO.File, Directory, FileStream, Path (subset) for the MonoGame Homebrew Toolkit.
 //
 // The consoles have no file system a game could write to, and their read-only data lives in
 // the content package: File and Directory read the package's raw files (MGCB /copy items and

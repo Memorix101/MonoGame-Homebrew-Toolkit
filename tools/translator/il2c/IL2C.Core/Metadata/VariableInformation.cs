@@ -71,7 +71,7 @@ namespace IL2C.Metadata
 
         public override int GetHashCode()
         {
-            // MonoGame Retro Toolkit: fail with a message instead of a NullReferenceException.
+            // MonoGame Homebrew Toolkit: fail with a message instead of a NullReferenceException.
             // Happens for locals whose type IL2C cannot resolve, e.g. T[] in an open generic type.
             if (this.TargetType == null)
                 throw new InvalidProgramSequenceException(

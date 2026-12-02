@@ -1,4 +1,4 @@
-// MonoGame Retro Toolkit additions: IL opcodes upstream IL2C does not translate.
+// MonoGame Homebrew Toolkit additions: IL opcodes upstream IL2C does not translate.
 //
 //   neg, not, shl, shr, shr.un, div.un, rem.un, conv.r.un, switch, leave (long form),
 //   stind.i1/i2/i8/r4/r8/i, unbox, readonly. and volatile. prefixes,

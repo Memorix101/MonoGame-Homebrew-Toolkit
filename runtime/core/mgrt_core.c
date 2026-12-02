@@ -196,7 +196,7 @@ static bool g_window;   /* mgrt_plat_init succeeded */
 
 int32_t mgrt_core_game_init(int32_t back_width, int32_t back_height)
 {
-    if (!mgrt_plat_init("MonoGame Retro Toolkit", back_width, back_height)) return 0;
+    if (!mgrt_plat_init("MonoGame Homebrew Toolkit", back_width, back_height)) return 0;
     g_window = true;
     mgrt_core_back_buffer(back_width, back_height);
     g_vp_x = 0;

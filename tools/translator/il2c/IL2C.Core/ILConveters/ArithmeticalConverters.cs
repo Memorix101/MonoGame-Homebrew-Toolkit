@@ -82,7 +82,7 @@ namespace IL2C.ILConverters
                     extractContext.GetSymbolName(si1)) };
             }
 
-            // MonoGame Retro Toolkit (fix 73): Single = (Single) op (Single). As .NET's JIT does,
+            // MonoGame Homebrew Toolkit (fix 73): Single = (Single) op (Single). As .NET's JIT does,
             // float arithmetic stays single precision (each operation rounded to float); in double
             // it was soft-float on the PSP's FPU (single precision only), and chains of operations
             // were not rounded as on .NET.

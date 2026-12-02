@@ -18,7 +18,7 @@
 #include "../../core/mgrt_platform.h"
 #include "psp_gfx.h"
 
-PSP_MODULE_INFO("MonoGameRetroToolkit", 0, 1, 0);
+PSP_MODULE_INFO("MonoGameHomebrewToolkit", 0, 1, 0);
 PSP_MAIN_THREAD_ATTR(PSP_THREAD_ATTR_USER | PSP_THREAD_ATTR_VFPU);
 PSP_MAIN_THREAD_STACK_SIZE_KB(512);
 /* Everything but 2 MB, which stay for the stacks of the threads and the system's own needs. */
@@ -62,7 +62,7 @@ void mgrt_plat_boot(void)
 #endif
 }
 
-static char g_title[0x80] = "MonoGame Retro Toolkit";
+static char g_title[0x80] = "MonoGame Homebrew Toolkit";
 
 bool mgrt_plat_init(const char *title, int width, int height)
 {
@@ -194,7 +194,7 @@ static void save_params(SceUtilitySavedataParam *p, int mode, void *buf, SceSize
     p->dataSize = size;
     snprintf(p->sfoParam.title, sizeof(p->sfoParam.title), "%s", g_title);
     snprintf(p->sfoParam.savedataTitle, sizeof(p->sfoParam.savedataTitle), "Saved data");
-    snprintf(p->sfoParam.detail, sizeof(p->sfoParam.detail), "Made with the MonoGame Retro Toolkit");
+    snprintf(p->sfoParam.detail, sizeof(p->sfoParam.detail), "Made with the MonoGame Homebrew Toolkit");
     p->sfoParam.parentalLevel = 1;
     p->focus = PSP_UTILITY_SAVEDATA_FOCUS_LATEST;
 }

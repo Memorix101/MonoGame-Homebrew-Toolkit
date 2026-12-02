@@ -1,4 +1,4 @@
-// System.IO.Stream, MemoryStream and SeekOrigin for the MonoGame Retro Toolkit (.NET 8 API,
+// System.IO.Stream, MemoryStream and SeekOrigin for the MonoGame Homebrew Toolkit (.NET 8 API,
 // subset). Stream has .NET's members and defaults (ReadByte/WriteByte through Read/Write,
 // Close calls Dispose, CopyTo with an 81920-byte buffer); no async, no timeouts.
 

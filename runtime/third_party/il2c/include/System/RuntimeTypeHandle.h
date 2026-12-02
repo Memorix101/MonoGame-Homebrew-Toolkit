@@ -1,6 +1,6 @@
 ////////////////////////////////////////////////////////////////////////////
 //
-// MonoGame Retro Toolkit addition to the IL2C runtime (fix 41): System.RuntimeTypeHandle, what
+// MonoGame Homebrew Toolkit addition to the IL2C runtime (fix 41): System.RuntimeTypeHandle, what
 // "ldtoken <type>" pushes (typeof). It holds the runtime type; Type.GetTypeFromHandle makes the
 // System.Type of it, as Object.GetType does.
 //

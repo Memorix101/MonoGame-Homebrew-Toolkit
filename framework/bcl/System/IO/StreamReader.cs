@@ -1,4 +1,4 @@
-// System.IO.TextReader and StreamReader for the MonoGame Retro Toolkit (.NET 8 API, subset).
+// System.IO.TextReader and StreamReader for the MonoGame Homebrew Toolkit (.NET 8 API, subset).
 //
 // StreamReader reads UTF-8 (.NET's default) and, as with detectEncodingFromByteOrderMarks =
 // true (the default), switches to UTF-16 LE/BE when the stream starts with their byte order

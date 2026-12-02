@@ -1,4 +1,4 @@
-// IL-to-IL monomorphization and BCL linking for the MonoGame Retro Toolkit.
+// IL-to-IL monomorphization and BCL linking for the MonoGame Homebrew Toolkit.
 //
 // IL2C cannot translate generics, and its runtime only has a small part of the BCL. This pass
 // runs before IL2C and produces one assembly without generic definitions:

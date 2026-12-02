@@ -1,4 +1,4 @@
-# MonoGame Retro Toolkit
+# MonoGame Homebrew Toolkit
 
 Runs XNA 4.0 and MonoGame games, unchanged C# source included, on hardware .NET never ran on.
 The toolkit compiles a game to C and links it against a small runtime with one platform layer
@@ -70,8 +70,8 @@ devkitPPC and libogc. Exact versions are in
 [docs/building.md](docs/building.md).
 
 ```sh
-git clone https://github.com/Memorix101/MonoGame-Retro-Toolkit.git
-cd MonoGame-Retro-Toolkit
+git clone https://github.com/Memorix101/MonoGame-Homebrew-Toolkit.git
+cd MonoGame-Homebrew-Toolkit
 
 make raylib sh4zam            # PC libraries into third_party/ (once)
 make minizip                  # only if libminizip1t64 is not installed (model import)
