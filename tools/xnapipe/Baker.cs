@@ -103,7 +103,8 @@ namespace Mgrt.Pipeline
                 case "dreamcast": return new DreamcastBaker();
                 case "psp": return new PspBaker();
                 case "wii": return new WiiBaker();
-                default: throw new ArgumentException("unknown platform: " + platform + " (pc, dreamcast, psp, wii)");
+                case "xbox": return new XboxBaker();
+                default: throw new ArgumentException("unknown platform: " + platform + " (pc, dreamcast, psp, wii, xbox)");
             }
         }
 

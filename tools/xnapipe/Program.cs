@@ -58,12 +58,12 @@ namespace Mgrt.Pipeline
                     case "--readers-out": readersOut = args[i + 1]; break;
                     case "--page-size": pageSize = int.Parse(args[i + 1]); break;
                     case "--max-texture-size": maxTexture = int.Parse(args[i + 1]); break;
-                    case "--textures16": textures16 = args[i + 1] == "1"; break;   // PSP: 16-bit textures
+                    case "--textures16": textures16 = args[i + 1] == "1"; break;   // PSP, Xbox: 16-bit textures
                 }
             }
             if (platform == null || contentDir == null || output == null)
             {
-                Console.Error.WriteLine("usage: xnapipe --platform pc|dreamcast|psp|wii [--textures16 1] --content <dir with Content.mgcb> --out <package.xpk>");
+                Console.Error.WriteLine("usage: xnapipe --platform pc|dreamcast|psp|wii|xbox [--textures16 1] --content <dir with Content.mgcb> --out <package.xpk>");
                 return 2;
             }
 
@@ -71,6 +71,7 @@ namespace Mgrt.Pipeline
             if (pageSize > 0) baker.PageSize = pageSize;
             if (maxTexture > 0 && baker is PcBaker pc) pc.MaxSize = maxTexture;
             if (baker is PspBaker psp) psp.Sixteen = textures16;
+            if (baker is XboxBaker xbox) xbox.Sixteen = textures16;
             var logger = new Logger();
             var temp = Path.Combine(Path.GetTempPath(), "xnapipe-" + Environment.ProcessId);
             Directory.CreateDirectory(temp);

@@ -16,6 +16,14 @@
 #define IL2C_USE_LINE_INFORMATION
 #endif
 
+#if defined(IL2C_RETRO) && defined(__clang__) && defined(_MSC_VER)
+// MonoGame Homebrew Toolkit (fix 74): nxdk (the Xbox) is clang with a Windows target, which
+// defines _MSC_VER and _WIN32; the bare platform takes the GCC paths (built with
+// -fgnuc-version, so __GNUC__ is there).
+#undef _MSC_VER
+#undef _WIN32
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif

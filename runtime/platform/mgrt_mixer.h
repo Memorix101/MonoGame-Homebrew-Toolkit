@@ -1,4 +1,4 @@
-/* The sound mixer shared by the PSP and Wii layers (mgrt_mixer.c): it implements the mgrt_aud_*
+/* The sound mixer shared by the PSP, Wii and Xbox layers (mgrt_mixer.c): it implements the mgrt_aud_*
  * functions of mgrt_platform.h; the platform plays what mgrt_mixer_mix makes, from a thread of
  * its own. */
 #ifndef MGRT_MIXER_H

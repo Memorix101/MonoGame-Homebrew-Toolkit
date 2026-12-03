@@ -23,7 +23,7 @@ Keep this list complete; it is what we would have to carry to a newer upstream.
    direct call of a statically linked C function (with an `extern` declaration) instead of a
    `dlopen`/`dlsym` lookup at runtime. The consoles have no dynamic loading.
 3. **Runtime `src/Platform/retro.h` / `retro.c` (new), `il2c_private.h`, `include/il2c.h`:**
-   an `IL2C_RETRO` platform (`-DIL2C_RETRO`) for Dreamcast, PSP and Wii: single threaded
+   an `IL2C_RETRO` platform (`-DIL2C_RETRO`) for Dreamcast, PSP, Wii and Xbox: single threaded
    (`IL2C_NO_THREADING`), no signals, no `dlfcn`, console output through `putchar`.
 4. **`IL2C.Core/ILConveters/ConditionalConverters.cs`:** `ceq`/`cgt`/`clt` (and `.un`) on
    `float`/`double` were missing ("Unknown conditional operation"), so `bool b = x > 0f;` failed.
@@ -247,6 +247,12 @@ Keep this list complete; it is what we would have to carry to a newer upstream.
     `double`. The PSP's FPU has single precision only, so every float operation (Farseer, the
     XNA math types) was a software double: Super Fuzlib's update took four times as long. `rem`
     stays `il2c_fmod` in double.
+
+74. **Runtime (`include/il2c.h`, `il2c_private.h`, `Platform/heap.h`):** nxdk (the Xbox) is clang
+    with a Windows target, which defines `_MSC_VER` and `_WIN32`: with `IL2C_RETRO` both are
+    taken back before the runtime chooses its compiler and platform paths, so it takes the GCC
+    ones (the build passes `-fgnuc-version`, which gives `__GNUC__`), and `alloca.h`, which nxdk
+    does not have (its `malloc.h` has `alloca`), is left out there.
 
 Known gaps: `typeof` cannot tell array types apart, and the `Type` of an array is `System.Array`'s
 (`new int[0].GetType().Name` is "Array"); a generic type's FullName lacks its arguments'

@@ -15,6 +15,7 @@
 #define MGRT_PLATFORM_DREAMCAST 2
 #define MGRT_PLATFORM_PSP       3
 #define MGRT_PLATFORM_WII       4
+#define MGRT_PLATFORM_XBOX      5
 
 /* The size of the screen the platform layer draws to. The game keeps its own back buffer
  * size (PreferredBackBufferWidth/Height); the scaling layer of the core maps it to this. */

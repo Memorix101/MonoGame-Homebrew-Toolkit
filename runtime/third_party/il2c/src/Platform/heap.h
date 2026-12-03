@@ -66,7 +66,7 @@ extern void il2c_free__(void* p);
 #include <stdint.h>
 #include <wchar.h>
 #include <malloc.h>
-#if !defined(_WIN32)
+#if !defined(_WIN32) && !defined(NXDK)   // (fix 74) nxdk: alloca is in its malloc.h
 #include <alloca.h>
 #endif
 

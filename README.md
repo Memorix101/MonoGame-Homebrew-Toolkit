@@ -2,13 +2,14 @@
 
 Runs XNA 4.0 and MonoGame games, unchanged C# source included, on hardware .NET never ran on.
 The toolkit compiles a game to C and links it against a small runtime with one platform layer
-per system. Supported are Dreamcast, Wii and PSP. Platforms can be extended.
+per system. Supported are PC, Dreamcast, Wii, OG Xbox and PSP. Platforms can be extended.
 
 <p align="center">
   <img src="docs/images/monogame_retro_build_pipeline.svg" width="75%"> 
   <img src="docs/images/deecy.png" width="75%"> 
   <img src="docs/images/psp_platformer.png" width="75%"> 
   <img src="docs/images/wii_platformer.png" width="75%"> 
+  <img src="docs/images/xbox_platformer.png" width="75%"> 
 </p>
 
 
@@ -40,7 +41,7 @@ per system. Supported are Dreamcast, Wii and PSP. Platforms can be extended.
 | Audio | `SoundEffect` (content, PCM, WAV), instances, 3D panning and attenuation, `DynamicSoundEffectInstance`, `Song` and `MediaPlayer` with queues, XACT (`AudioEngine`, `WaveBank`, `SoundBank`, `Cue`, categories, variables; built from the `.xap` project) |
 | Input | `GamePad` (capabilities, vibration), `Keyboard`, `Mouse` |
 | Content | MonoGame's processors for textures, fonts, audio and models; a game's own pipeline extensions (XNA 4.0 or MonoGame 3.x, e.g. SkinnedModelProcessor or a level format), their output read as XNB: the game's own `ContentTypeReader`s, and readers that mgrtlink generates for built-in and reflectively serialized types |
-| Saving | `File`, streams, `BinaryReader`/`Writer`, `IsolatedStorageFile`, XNA `StorageDevice`/`StorageContainer`. Dreamcast: one VMU file per game; PSP: the system's saved data; Wii: a file on the SD card |
+| Saving | `File`, streams, `BinaryReader`/`Writer`, `IsolatedStorageFile`, XNA `StorageDevice`/`StorageContainer`. Dreamcast: one VMU file per game; PSP: the system's saved data; Wii: a file on the SD card; Xbox: a saved game on the hard disk |
 | C# | classes, structs, interfaces, generics, delegates, events, lambdas, LINQ, exceptions, `foreach`, nullable types, multidimensional arrays, string formatting |
 
 Platform details and the remaining gaps are listed in [framework/xna/README.md](framework/xna/README.md);
@@ -50,14 +51,14 @@ translator gaps are in [tools/translator/il2c/README.md](tools/translator/il2c/R
 
 The tests compare these games frame by frame with real MonoGame:
 
-| Game | PC | Dreamcast | PSP (PPSSPP) | Wii (Dolphin) |
-|---|---|---|---|---|
-| Space Invaders (MonoGame, 1920x1080; a 640x480 patch) | identical at frames 60 and 300 | 640x480 version builds | 60 fps | runs |
-| XNA 4.0 Platformer starter kit | identical at frames 10 and 300 | disc image builds | 60 fps | runs |
-| 2D Platformer (MonoGame 3.5 + Farseer Physics) | plays; frame-compared with gamepad input | disc image builds | 60 fps (scripted run) | 60 fps (scripted run) |
-| XNA Space Patrol (3D) | identical at frames 60 and 240 | runs (640x480 patch); performance work paused | 60 fps (patch) | 60 fps (patch) |
+| Game | PC | Dreamcast | PSP (PPSSPP) | Wii (Dolphin) | Xbox (xemu) |
+|---|---|---|---|---|---|
+| Space Invaders (MonoGame, 1920x1080; a 640x480 patch) | identical at frames 60 and 300 | 640x480 version builds | 60 fps | runs | runs (640x480 version) |
+| XNA 4.0 Platformer starter kit | identical at frames 10 and 300 | disc image builds | 60 fps | runs | runs |
+| 2D Platformer (MonoGame 3.5 + Farseer Physics) | plays; frame-compared with gamepad input | disc image builds | 60 fps (scripted run) | 60 fps (scripted run) | runs |
+| XNA Space Patrol (3D) | identical at frames 60 and 240 | runs (640x480 patch); performance work paused | 60 fps (patch) | 60 fps (patch) | runs (patch) |
 
-PSP and Wii were checked in emulators only.
+PSP, Wii and Xbox were checked in emulators only.
 
 Where a console needs it, the games stay unchanged and get patches applied to a copy
 ([games/patches](games/patches/README.md)).
@@ -66,7 +67,7 @@ Where a console needs it, the games stay unchanged and get patches applied to a 
 
 Host: WSL2 or Linux with the .NET 8 SDK, gcc, `libgl-dev` and `libx11-dev`. For the Dreamcast,
 you also need KallistiOS in `/opt/toolchains/dc`, for the PSP pspdev, for the Wii devkitPro's
-devkitPPC and libogc. Exact versions are in
+devkitPPC and libogc, for the Xbox nxdk. Exact versions are in
 [docs/building.md](docs/building.md).
 
 ```sh
@@ -85,6 +86,7 @@ make game GAME=scene3d PLATFORM=dreamcast                  # build/dreamcast/sce
 make game GAME=platformer PLATFORM=dreamcast DC_MEDIA=cd   # a self-booting .cdi
 make game GAME=platformer PLATFORM=psp                     # build/psp/platformer/EBOOT.PBP
 make stb && make game GAME=platformer PLATFORM=wii         # build/wii/platformer/sd/ (SD card)
+make nxdk-gles11 && make game GAME=platformer PLATFORM=xbox  # build/xbox/platformer/platformer.iso
 ```
 
 [docs/building.md](docs/building.md) describes the test hooks (`MGRT_FRAMES`, `MGRT_SCREENSHOT`,
@@ -105,7 +107,7 @@ GAME_CONTENT_mygame := /home/me/MyGame/Content         # the folder with Content
 
 ```sh
 make run GAME=mygame                    # PC first: build/pc/mygame/
-make game GAME=mygame PLATFORM=psp      # then a console: dreamcast, psp, wii
+make game GAME=mygame PLATFORM=psp      # then a console: dreamcast, psp, wii, xbox
 ```
 
 The project may be a MonoGame 3.x project (old Visual Studio format or SDK style) or an XNA 4.0
@@ -132,10 +134,10 @@ What to expect:
 - **Consoles have a pad and a small screen.** A game that reads only the keyboard, or draws a
   1920x1080 layout, needs changes: put them into a patch (`diff -ru` of the sources) and name
   it in `GAME_PATCH_<name>`, as the examples in [games/patches](games/patches/README.md) do.
-  The screen is 640x480 on the Dreamcast and the Wii and 480x272 on the PSP; other back buffer
+  The screen is 640x480 on the Dreamcast, the Wii and the Xbox (1280x720 on an Xbox set to 720p) and 480x272 on the PSP; other back buffer
   sizes are scaled to fit.
 - **Memory.** Only the assets the game loads with `Content.Load` go into the package. The
-  Dreamcast has 16 MB, the PSP 64 MB (32 MB on the first model), the Wii 88 MB.
+  Dreamcast has 16 MB, the PSP 64 MB (32 MB on the first model), the Wii 88 MB, the Xbox 64 MB.
 - **A hot function** can be replaced by hand-written C without touching the game
   ([docs/c-overrides.md](docs/c-overrides.md)); `MGRT_PROFILE=1` shows where a frame's time goes.
 
@@ -161,7 +163,7 @@ make test     # everything below, plus the API scan of the target games
 framework/bcl        mini base class library (System.*), C#
 framework/xna        Microsoft.Xna.Framework.* (MonoGame 3.5 API), C#
 runtime/core         platform-independent C runtime
-runtime/platform     pc (raylib), dreamcast (KallistiOS), psp (pspdev), wii (libogc)
+runtime/platform     pc (raylib), dreamcast (KallistiOS), psp (pspdev), wii (libogc), xbox (nxdk)
 runtime/third_party  IL2C runtime (patched)
 tools/translator     mgrtlink, IL2C
 tools/xnapipe        content pipeline front end and platform bakers
@@ -169,7 +171,7 @@ tools/coverride      hand-optimized C in place of generated functions
 overrides/           those functions: all/ for every game, <game>/ for one
 tools/scanner        API scanner for games
 tools/gameproj       old-style .csproj / .contentproj conversion
-tools/dc             emulator helpers (screenshots of Flycast, PPSSPP, Dolphin)
+tools/dc             emulator helpers (screenshots of Flycast, PPSSPP, Dolphin, xemu)
 tests/               smoke tests, conformance tests, MonoGame reference harness
 games/               target games (fetched, never edited) and patches
 poc/                 milestone 1 proof of concept and language feature checks

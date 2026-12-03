@@ -1,5 +1,5 @@
 /* The sound mixer of the platforms whose hardware plays blocks of samples a program hands it
- * (PSP, Wii; runtime/platform/mgrt_mixer.h): the mgrt_aud_* functions of mgrt_platform.h on
+ * (PSP, Wii, Xbox; runtime/platform/mgrt_mixer.h): the mgrt_aud_* functions of mgrt_platform.h on
  * top of one mix function, which the platform's audio thread calls for each block.
  *
  * Sound effects are interleaved 16-bit PCM in the package (the baker's format, in the CPU's

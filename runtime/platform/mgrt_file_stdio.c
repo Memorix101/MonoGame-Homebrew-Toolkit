@@ -1,6 +1,6 @@
 /* File access through C stdio, for platforms whose C library maps paths to their file systems
  * (the PC; KallistiOS: /rd, /cd, /pc). The data directory is MGRT_DATA_DIR, or on the PC the
- * environment variable MGRT_DATA. */
+ * environment variable MGRT_DATA. MGRT_PATH_BACKSLASH: paths with backslashes (the Xbox). */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,8 +24,13 @@ MgrtFile *mgrt_plat_open(const char *path)
     size_t      i;
 
     snprintf(full, sizeof(full), "%s/%s", dir != NULL ? dir : MGRT_DATA_DIR, path);
+#ifdef MGRT_PATH_BACKSLASH
+    for (i = 0; full[i] != 0; i++)
+        if (full[i] == '/') full[i] = '\\';
+#else
     for (i = 0; full[i] != 0; i++)
         if (full[i] == '\\') full[i] = '/';
+#endif
     f = fopen(full, "rb");
     if (f == NULL) return NULL;
     file = malloc(sizeof(MgrtFile));

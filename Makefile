@@ -6,7 +6,7 @@
 #   make scan-docs  same, and copy the reports to docs/api-scan/
 #   make poc        milestone 1 proof of concept and feature checks on the PC
 #   make raylib     download raylib into third_party/ (once, for the PC build)
-#   make game GAME=hello [PLATFORM=dreamcast|psp|wii]   translate and build a game
+#   make game GAME=hello [PLATFORM=dreamcast|psp|wii|xbox]   translate and build a game
 #   make run GAME=hello                         build and run it on the PC
 #   make test       feature checks (PC), smoke test and the API scan
 
@@ -29,7 +29,7 @@ content_srcs = $(if $(1),$(shell find $(1) -maxdepth 3 -type f -not -name '* *' 
 srcs = $(shell find $(1) \( -name '*.cs' -o -name '*.csproj' \) -not -name '* *' -not -path '*/obj/*' -not -path '*/bin/*')
 
 .PHONY: override-new override-accept override-find
-.PHONY: all tools scan scan-docs poc test clean raylib minizip sh4zam stb game run smoke conformance conformance-save conformance-audio reference sprites scene3d targets input xact effects3d envmap3d skinned3d skinnedmodel level
+.PHONY: all tools scan scan-docs poc test clean raylib minizip sh4zam stb nxdk-gles11 game run smoke conformance conformance-save conformance-audio reference sprites scene3d targets input xact effects3d envmap3d skinned3d skinnedmodel level
 
 all: tools
 tools: $(IL2C) $(XRLINK) $(XRSCAN) $(BCL_DLL) $(XNA_DLL) $(XNAPIPE)
@@ -86,7 +86,7 @@ sh4zam:
 	git -C $(SH4ZAM) checkout -q $(SH4ZAM_COMMIT)
 	@echo "sh4zam $(SH4ZAM_COMMIT) in $(SH4ZAM)"
 
-# --- stb_vorbis (songs on the PSP and Wii): one file of the stb collection at the commit below, fetched
+# --- stb_vorbis (songs on the PSP, Wii and Xbox): one file of the stb collection at the commit below, fetched
 # by `make stb`; to update, change the commit and run `make stb` again.
 STB_COMMIT := 6b5799bae8a1fe3792691ef4b72ae26434c3e799
 STB        := third_party/stb
@@ -95,6 +95,21 @@ stb:
 	mkdir -p $(STB)
 	curl -L --fail -o $(STB)/stb_vorbis.c https://raw.githubusercontent.com/nothings/stb/$(STB_COMMIT)/stb_vorbis.c
 	@echo "stb_vorbis $(STB_COMMIT) in $(STB)"
+
+# --- nxdk-gles11 (the Xbox's graphics): OpenGL ES 1.1 on nxdk's pbkit, and the arena allocator
+# it uses (its submodule), at the commits below, fetched by `make nxdk-gles11` and compiled into
+# an Xbox game with it; to update, change the commits and run it again.
+NXDK_GLES_COMMIT  := 8e451fa77faa35da45e44a469efa7e90a2675890
+NXDK_ARENA_COMMIT := 30a1d31f19afb33d45be799dc971ee848ae26dca
+NXDK_GLES         := third_party/nxdk-gles11
+NXDK_GLES_SRCS     = $(wildcard $(NXDK_GLES)/*.c) $(NXDK_GLES)/lib/swizzle/swizzle.c $(NXDK_GLES)/lib/arena/arena.c
+nxdk-gles11:
+	rm -rf $(NXDK_GLES)
+	git clone -q https://github.com/Ryzee119/nxdk-gles11.git $(NXDK_GLES)
+	git -C $(NXDK_GLES) checkout -q $(NXDK_GLES_COMMIT)
+	git clone -q https://github.com/Ryzee119/arena.git $(NXDK_GLES)/lib/arena
+	git -C $(NXDK_GLES)/lib/arena checkout -q $(NXDK_ARENA_COMMIT)
+	@echo "nxdk-gles11 $(NXDK_GLES_COMMIT) in $(NXDK_GLES)"
 
 # --- libminizip (models): Assimp, which xnapipe uses for models, needs libminizip.so.1. With
 # no system package (Ubuntu 24.04: libminizip1t64), `make minizip` fetches the Ubuntu package
@@ -211,7 +226,7 @@ GAME_GEN  := $(BUILD)/games/$(GAME)/gen
 # emulator; everything in RAM) or DC_MEDIA=cd (the package on the disc, read when an asset is
 # loaded; build/dreamcast-cd/<game>/<game>.cdi made by mkdcdisc).
 DC_MEDIA  ?= romdisk
-GAME_OUT  := $(BUILD)/$(PLATFORM)$(if $(and $(filter dreamcast,$(PLATFORM)),$(filter cd,$(DC_MEDIA))),-cd)$(if $(and $(filter psp,$(PLATFORM)),$(filter 16,$(PSP_TEXTURES))),-tex16)/$(GAME)
+GAME_OUT  := $(BUILD)/$(PLATFORM)$(if $(and $(filter dreamcast,$(PLATFORM)),$(filter cd,$(DC_MEDIA))),-cd)$(if $(and $(filter psp,$(PLATFORM)),$(filter 16,$(PSP_TEXTURES))),-tex16)$(if $(and $(filter xbox,$(PLATFORM)),$(filter 16,$(XBOX_TEXTURES))),-tex16)/$(GAME)
 GAME_CONTENTPROJ := $(GAME_CONTENTPROJ_$(GAME))
 ifneq ($(GAME_CONTENTPROJ),)
   GAME_CONTENT     := $(BUILD)/games/$(GAME)/Content
@@ -304,6 +319,41 @@ else ifeq ($(PLATFORM),wii)
   # songs are Ogg Vorbis, decoded by stb_vorbis (`make stb`) while they play
   GAME_CFLAGS += -I$(STB)
   PLAT_LIBS   := -L$(DEVKITPRO)/libogc/lib/wii -lwiiuse -lbte -lfat -logc -lm
+else ifeq ($(PLATFORM),xbox)
+  # Xbox (nxdk, NXDK_DIR or ~/nxdk/nxdk or ~/nxdk, built with its SDL: `make NXDK_SDL=y` in one of its
+  # samples; clang and lld on the PATH): an EXE made into default.xbe by nxdk's cxbe, in the
+  # layout of the disc: build/xbox/<game>/disc/ with default.xbe and data/ with the package,
+  # and build/xbox/<game>/<game>.iso of it (nxdk's extract-xiso). Graphics: nxdk-gles11
+  # (`make nxdk-gles11`), compiled in. sh4zam: the pinned copy's portable back-end without
+  # thread-local state, as on the PSP.
+  # XBOX_DEFS: -DMGRT_XBOX_LOG (output to the serial port: xemu -device lpc47m157 -serial ...),
+  # -DMGRT_XBOX_LOGFILE (into D:\log.txt, for a game started from the hard disk).
+  NXDK_DIR    ?= $(or $(wildcard $(HOME)/nxdk/nxdk),$(HOME)/nxdk)
+  NXDK_ENV    := NXDK_DIR=$(NXDK_DIR) PATH=$(NXDK_DIR)/bin:$$PATH
+  GAME_APP    := $(GAME_OUT)/disc
+  GAME_DATA   := $(GAME_APP)/data
+  GAME_PKG    := $(if $(GAME_CONTENT),$(GAME_DATA)/content.xpk)
+  GAME_EXE    := $(GAME_APP)/default.xbe
+  GAME_LINKED := $(GAME_OUT)/$(GAME).exe
+  GAME_DISC   := $(GAME_OUT)/$(GAME).iso
+  GAME_CC     := $(NXDK_ENV) nxdk-cc
+  # -fgnuc-version: nxdk's clang says it is MSVC; the runtime's GCC paths need __GNUC__
+  GAME_CFLAGS := $(RT_CFLAGS) -O2 -fgnuc-version=4.2.1 -DIL2C_RETRO -DMGRT_DATA_DIR='"D:/data"' -DMGRT_PATH_BACKSLASH \
+                 -include runtime/platform/xbox/xbox_stdio.h -I$(SH4ZAM)/include -DSHZ_TLS_MODEL=0 \
+                 -I$(NXDK_DIR)/lib/sdl/SDL2/include -DXBOX \
+                 -I$(NXDK_GLES)/include -I$(NXDK_GLES) -I$(NXDK_GLES)/lib/swizzle -I$(NXDK_GLES)/lib/xgu \
+                 -I$(NXDK_GLES)/lib/stb -I$(NXDK_GLES)/lib/arena -DARENA_DISABLE_VSNPRINTF -DARENA_ALIGNMENT_SIZE=31 \
+                 -DGLI_STAGING_ARENA_SIZE=4194304 \
+                 -Wno-incompatible-pointer-types -Wno-int-conversion -Wno-incompatible-pointer-types-discards-qualifiers \
+                 $(XBOX_DEFS)
+  PLAT_SRCS   := $(wildcard runtime/platform/xbox/*.c) runtime/platform/mgrt_file_stdio.c $(SH4ZAM_SRCS) \
+                 runtime/platform/mgrt_mixer.c runtime/platform/mgrt_vorbis.c $(NXDK_GLES_SRCS)
+  # songs are Ogg Vorbis, decoded by stb_vorbis (`make stb`) while they play
+  GAME_CFLAGS += -I$(STB)
+  # the stack: nxdk's default is 64 KB, too little for the translated code
+  PLAT_LIBS   := -Wl,-include:_automount_d_drive -Wl,-stack:1048576 -Wl,-map:$(GAME_OUT)/$(GAME).map $(addprefix $(NXDK_DIR)/lib/,libSDL2.lib libpbkit.lib libwinapi.lib \
+                 xboxkrnl/libxboxkrnl.lib libxboxrt.lib libpdclib.lib libnxdk_hal.lib libnxdk.lib nxdk_usb.lib \
+                 libnxdk_automount_d.lib)
 else
   GAME_EXE  := $(GAME_OUT)/$(GAME)
   GAME_CC   := gcc
@@ -410,6 +460,17 @@ $(GAME_EXE): $(GAME_LINKED)
 	printf '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<app version="1">\n  <name>%s</name>\n  <coder>MonoGame Homebrew Toolkit</coder>\n  <short_description>Translated by the MonoGame Homebrew Toolkit</short_description>\n</app>\n' '$(GAME)' > $(GAME_APP)/meta.xml
 endif
 
+ifeq ($(PLATFORM),xbox)
+$(GAME_EXE): $(GAME_LINKED)
+	@mkdir -p $(dir $@)
+	$(NXDK_DIR)/tools/cxbe/cxbe -OUT:$@ -TITLE:'$(GAME)' $< > /dev/null
+
+# The disc image: default.xbe and the package.
+$(GAME_OUT)/$(GAME).iso: $(GAME_EXE) $(GAME_PKG)
+	@rm -f $@
+	$(NXDK_DIR)/tools/extract-xiso/build/extract-xiso -c $(GAME_APP) $@ > /dev/null
+endif
+
 # GC stress test (PC): a collection at every allocation, and collected objects keep their
 # memory with a broken vptr (MGRT_GC_POISON), so a reference the GC missed crashes at once.
 # `make gcstress GAME=x GCSTRESS_FRAMES=n`.
@@ -427,7 +488,7 @@ $(GAME_PKG): $(XNAPIPE) $(call content_srcs,$(GAME_CONTENT_SRC)) $(GAME_ASSETS) 
 	@mkdir -p $(dir $@)
 	$(DOTNET) $(XNAPIPE) --platform $(PLATFORM) --content $(GAME_CONTENT) --out $@ --assets $(GAME_ASSETS) \
 		--readers-out $(GAME_READERS) $(if $(GAME_PIPELINE_DLL),--reference $(GAME_PIPELINE_DLL)) \
-		$(if $(and $(filter psp,$(PLATFORM)),$(filter 16,$(PSP_TEXTURES))),--textures16 1) \
+		$(if $(or $(and $(filter psp,$(PLATFORM)),$(filter 16,$(PSP_TEXTURES))),$(and $(filter xbox,$(PLATFORM)),$(filter 16,$(XBOX_TEXTURES)))),--textures16 1) \
 		$(if $(wildcard $(BUILD)/games/$(GAME)/files.txt),--files $(BUILD)/games/$(GAME)/files.txt)
 
 # Romdisk with the package (same steps as KallistiOS' Makefile.rules, files under build/).

@@ -22,7 +22,7 @@ table and the string table once when the game starts, and each asset when it is 
 | Offset | Type    | Field        | Meaning                                          |
 |-------:|---------|--------------|--------------------------------------------------|
 | 0      | char[4] | `magic`      | `"XPKG"`                                         |
-| 4      | u8      | `platform`   | 1 PC, 2 Dreamcast, 3 PSP, 4 Wii                   |
+| 4      | u8      | `platform`   | 1 PC, 2 Dreamcast, 3 PSP, 4 Wii, 5 Xbox           |
 | 5      | u8      | `big_endian` | 0 little-endian, 1 big-endian                     |
 | 6      | u16     | `version`    | 1                                                |
 | 8      | u32     | `file_size`  | size of the whole file                           |
@@ -69,7 +69,7 @@ texture coordinates with `content / (width * stored)`. A platform pads to its si
 filtering at the edge does not pick up a foreign colour.
 
 `flags` bit 1: **paged texture**, for images larger than the platform's limit (Dreamcast:
-1024 x 1024, PSP: 512 x 512, Wii: 1024 x 1024). `format` is 0, `stored_width/height` are the page size, `width/height` the
+1024 x 1024, PSP: 512 x 512, Wii and Xbox: 1024 x 1024). `format` is 0, `stored_width/height` are the page size, `width/height` the
 image. After the header: `u16 cols, u16 rows, u32 pad`, then per page (row by row) `u32
 offset, u32 size` (from the start of the asset), then the pages, each a texture asset of this
 layout (its `width/height` are the page's part of the image). The runtime reads a page when a
@@ -78,10 +78,10 @@ one part per page.
 
 | Format | Name     | Bytes per pixel | Platforms |
 |-------:|----------|----------------:|-----------|
-| 1      | RGBA8    | 4 (R, G, B, A)  | PC, PSP, Wii |
-| 2      | RGB565   | 2               | Dreamcast, PSP with `PSP_TEXTURES=16` |
-| 3      | ARGB1555 | 2               | Dreamcast, PSP with `PSP_TEXTURES=16` |
-| 4      | ARGB4444 | 2               | Dreamcast, PSP with `PSP_TEXTURES=16` |
+| 1      | RGBA8    | 4 (R, G, B, A)  | PC, PSP, Wii, Xbox |
+| 2      | RGB565   | 2               | Dreamcast, PSP with `PSP_TEXTURES=16`, Xbox with `XBOX_TEXTURES=16` |
+| 3      | ARGB1555 | 2               | Dreamcast, PSP with `PSP_TEXTURES=16`, Xbox with `XBOX_TEXTURES=16` |
+| 4      | ARGB4444 | 2               | Dreamcast, PSP with `PSP_TEXTURES=16`, Xbox with `XBOX_TEXTURES=16` |
 
 The 16-bit formats have red in the high bits (RGB565: `r << 11 | g << 5 | b`) on every
 platform (a u16 in the platform's byte order); the PSP's runtime swaps red and blue into the
@@ -136,9 +136,9 @@ which stays in memory while the song is loaded.
 
 | Format | Name             | Data                                                      | Platforms        |
 |-------:|------------------|-----------------------------------------------------------|------------------|
-| 1      | PCM16            | 16-bit samples, channels interleaved                      | PC, Wii (sounds); PSP |
+| 1      | PCM16            | 16-bit samples, channels interleaved                      | PC, Wii, Xbox (sounds); PSP |
 | 2      | AICA ADPCM       | 4-bit Yamaha ADPCM, low nibble first; stereo interleaved per frame (right channel low nibble, left high), as KallistiOS' `wav2adpcm` | Dreamcast (songs) |
-| 3      | Ogg Vorbis       | the file SongProcessor writes for DesktopGL               | PC, Wii (songs)  |
+| 3      | Ogg Vorbis       | the file SongProcessor writes for DesktopGL               | PC, Wii, Xbox (songs)  |
 | 4      | PCM16 planar     | 16-bit samples, all of the first channel, then the second | Dreamcast (sounds) |
 
 The audio is what MonoGame's importers and SoundEffectProcessor / SongProcessor produce (with

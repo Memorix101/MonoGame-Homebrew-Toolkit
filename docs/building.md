@@ -14,7 +14,9 @@ Host: WSL2 (Ubuntu 24.04) on Windows, repository on the Linux file system.
 | KallistiOS | v2.3.0, `14bc62b6` (2026-07-08), sh-elf-gcc 16.1.0 | `/opt/toolchains/dc` |
 | pspdev | allegrex gcc 15.2 (`~/pspdev`, build.txt of 2026-05) | PSP: `psp-config` and `psp-gcc` on the PATH (`export PATH=$HOME/pspdev/bin:$PATH`); the PSP SDK's GU, audio, ctrl and power libraries |
 | devkitPro (Wii) | devkitPPC gcc 16.2.0, libogc 3.2.1 (`wii-dev`, `/opt/devkitpro`) | Wii: devkitPro's pacman (`sudo dkp-pacman -S wii-dev`; its installer comes from apt.devkitpro.org, which refuses command-line downloads: fetch `install-devkitpro-pacman` with a browser). The build finds it in `/opt/devkitpro` (or `DEVKITPRO`) |
-| stb_vorbis | stb `6b5799b` | Wii: decodes the songs. `make stb` fetches `stb_vorbis.c` at the commit in the `Makefile` into `third_party/stb` |
+| nxdk (Xbox) | `29638d0` (2026-06-05), clang 18.1.3 and lld | Xbox: built with its SDL (`make NXDK_SDL=y` in one of its samples builds the libraries, cxbe and extract-xiso). The build finds it in `NXDK_DIR`, `~/nxdk/nxdk` or `~/nxdk` |
+| nxdk-gles11 | `8e451fa` (with its arena submodule `30a1d31`) | Xbox: OpenGL ES 1.1 on nxdk's pbkit. `make nxdk-gles11` fetches it at the commits in the `Makefile` into `third_party/nxdk-gles11`; it is compiled into the game |
+| stb_vorbis | stb `6b5799b` | Wii, Xbox, PSP (long songs): decodes the songs. `make stb` fetches `stb_vorbis.c` at the commit in the `Makefile` into `third_party/stb` |
 | IL2C | `e9ee18f1` (devel, 2022), vendored and patched | `tools/translator/il2c`, `runtime/third_party/il2c` |
 | Mono.Cecil | 0.11.4 | mgrtlink, mgrtscan, IL2C |
 | Roslyn | Microsoft.CodeAnalysis.CSharp 4.8.0 | mgrtscan |
@@ -25,8 +27,9 @@ Host: WSL2 (Ubuntu 24.04) on Windows, repository on the Linux file system.
 ```
 make raylib            # raylib for the PC build into third_party/
 make minizip           # libminizip for Assimp (models), unless libminizip1t64 is installed
-make sh4zam            # sh4zam for the PC, PSP and Wii builds into third_party/ (the Dreamcast uses kos-ports)
-make stb               # stb_vorbis for the Wii build into third_party/
+make sh4zam            # sh4zam for the PC, PSP, Wii and Xbox builds into third_party/ (the Dreamcast uses kos-ports)
+make stb               # stb_vorbis for the PSP, Wii and Xbox builds into third_party/
+make nxdk-gles11       # nxdk-gles11 for the Xbox build into third_party/
 games/fetch.sh         # the target games at their pinned commits (for make scan)
 ```
 
@@ -40,7 +43,9 @@ source /opt/toolchains/dc/kos/environ.sh
 make game GAME=hello PLATFORM=dreamcast    # build/dreamcast/hello/hello.elf
 make game GAME=hello PLATFORM=psp          # build/psp/hello/EBOOT.PBP (+ data/content.xpk next to it)
 make game GAME=platformer PLATFORM=psp PSP_TEXTURES=16   # 16-bit textures: build/psp-tex16/platformer
+make game GAME=platformer PLATFORM=xbox XBOX_TEXTURES=16 # 16-bit textures: build/xbox-tex16/platformer
 make game GAME=hello PLATFORM=wii          # build/wii/hello/sd/: apps/hello/boot.dol, meta.xml, data/
+make game GAME=hello PLATFORM=xbox         # build/xbox/hello/hello.iso (and disc/: default.xbe, data/)
 make poc                                   # milestone 1 proof of concept and feature checks
 make smoke                                 # milestone 3 smoke test (PC, screenshot check)
 make conformance                           # math types vs. real MonoGame 3.5 (milestone 4)
@@ -110,7 +115,7 @@ frame).
 holds XNA `Buttons` bits on pad 0 in frames a..b (`MGRT_PAD=60-75:4096` presses A),
 `MGRT_KEYS=a-b:k,k;...` holds XNA `Keys` (`MGRT_KEYS=20-22:13` presses Enter), for input tests.
 The consoles have no environment: there the pad script is built in,
-`PSP_DEFS="-DMGRT_PAD_SCRIPT='\"20-22:4096;60-900:8\"'"` (likewise `WII_DEFS`).
+`PSP_DEFS="-DMGRT_PAD_SCRIPT='\"20-22:4096;60-900:8\"'"` (likewise `WII_DEFS` and `XBOX_DEFS`).
 `MGRT_SAVE=path` sets the PC's save file (default: `save.bin` next to the data directory,
 `build/pc/<game>/save.bin`); delete it to start without saves. On the Dreamcast the saves are a
 file on the first VMU, named after the game (`MGRT_GAME_NAME`, at most 12 capitals), with a
@@ -226,6 +231,63 @@ hardware writes them to memory). The card is synced back to the folder when the 
 itself (`exit`), not when Dolphin is killed. The screenshot script is
 `tools/dc/flycast_shot.ps1 -proc Dolphin`.
 
+## Xbox
+
+`PLATFORM=xbox` builds an XBE with nxdk (clang and lld; cxbe makes `default.xbe`) and a disc
+image with extract-xiso: `build/xbox/<game>/<game>.iso`, and its content in `disc/`
+(`default.xbe`, `data/content.xpk`), for a folder on the hard disk (not tried). The runtime
+reads the package from `D:\data` (the folder the XBE was started from) and keeps the saves as a
+saved game on the hard disk, `E:\UDATA\<id>\000000000001\save.bin`, with the two files the
+dashboard reads the names from (the id is made from the game's name: every XBE cxbe writes has
+the same title id). `XBOX_DEFS=-DMGRT_XBOX_LOG` sends the console output to the first serial port
+of the Super I/O chip, `XBOX_DEFS=-DMGRT_XBOX_LOGFILE` into `D:\log.txt` (a folder on the hard
+disk only: a disc cannot be written; flushed line by line, so it is there after a hang), and `XBOX_DEFS=-DMGRT_PROFILE` draws the profile over the
+frames. sh4zam is the pinned copy with its portable C back-end and `SHZ_TLS_MODEL=0`, as on the
+PSP and the Wii; songs need stb_vorbis (`make stb`). A crash (a CPU exception) is written to the
+log with its address and the return addresses, to be looked up in `build/xbox/<game>/<game>.map`.
+
+nxdk is clang with a Windows target and a small C library (pdclib). IL2C takes its GCC paths
+(fix 74 in [tools/translator/il2c/README.md](../tools/translator/il2c/README.md)), and the
+platform layer has what the library only has as stubs that stop in an assertion, or gets wrong:
+`strtod`/`strtof` and the wide versions, `snprintf`'s `%e` and `%f`, `exp2f`, and `pow` (see
+[runtime/platform/xbox/README.md](../runtime/platform/xbox/README.md)). The stack is 1 MB.
+
+The platform layer (`runtime/platform/xbox/`): graphics are OpenGL ES 1.1 through nxdk-gles11
+on the NV2A. The screen is 1280 x 720 where the console offers 720p (an HD AV pack and 720p
+switched on in the dashboard; `XBOX_DEFS=-DMGRT_XBOX_NO_720P` keeps it out), else 640 x 480,
+which nxdk makes 480p by the same settings; there a console set to widescreen stretches the
+picture, so the screen is then reported as 853 x 480 and drawn squeezed. Textures are RGBA8, or with `XBOX_TEXTURES=16` the 16-bit formats (the
+Dreamcast's choice per image, which are the NV2A's own; they stay 16 bits in its memory, which
+is the console's 64 MB: platformer2d's package is 33 MB instead of 60 MB). 3D in hardware: a BasicEffect draw
+the core offers (lit without vertex colours, or unlit; no fog) goes to the NV2A as it is, with
+BasicEffect's lights as OpenGL's (the specular's half vector from the direction from the draw's
+centre to the eye, as on the PSP and the Wii); `XBOX_DEFS=-DMGRT_XBOX_NO_DIRECT` turns it off.
+Every other draw is shaded by the core: its clip-space vertices go to the NV2A as they are
+(x, y, z, w), which clips and corrects the texture perspective; the second texture, specular, the environment sphere map with its specular and fog
+are passes over the surface, the alpha test is OpenGL's. Render targets are textures on
+framebuffer objects. Sound is the mixer shared with the PSP and the Wii, 48 kHz stereo on nxdk's
+AC97 driver; songs are Ogg Vorbis, decoded by stb_vorbis while they play. Input: controller n is
+XNA pad n through nxdk's SDL (White and Black are the shoulders; vibration). Not yet: 1080i, a USB keyboard or mouse, saves on
+memory units.
+
+xemu (Windows, `E:\Emulator\Xbox\xemu\xemu.exe`), started with a configuration of its own
+(`-config_path`), so the settings, the hard disk image and the EEPROM of the installed xemu stay
+untouched (copies of the last two are named in that file):
+
+```
+xemu.exe -config_path C:\...\xbox\xemu.toml -dvd_path C:\...\xbox\<game>.iso
+  -device lpc47m157 -serial file:C:\...\xbox\serial.txt
+```
+
+`-device lpc47m157 -serial ...` gives the machine the Super I/O chip whose serial port
+`MGRT_XBOX_LOG` writes to. `-s` adds a gdb stub (`target remote <host>:1234`, architecture
+i386) for a program that hangs without a crash. In the configuration: `[general] show_welcome =
+false`, `skip_boot_anim = true`, and `[perf] hard_fpu = false`: with xemu's hard FPU emulation
+some single-precision divisions are rounded down (6400 / 64000 gives the float below 0.1), which
+shows as one differing line in audiotest. xemu does not run the AC97's S/PDIF output, which
+nxdk's SDL audio device waits for; the platform layer's own output does not. The screenshot
+script is `tools/dc/flycast_shot.ps1 -proc xemu`.
+
 ## Dreamcast emulators
 
 The Linux Flycast AppImage is not reliable under WSL. Use the Windows builds:
@@ -262,6 +324,25 @@ WSL interop must be registered to start Windows programs from WSL. With `systemd
 restart WSL.
 
 ## What was checked
+
+Xbox (xemu 0.8.139, hard FPU off; real hardware not checked): savetest (two starts, the saved
+game on the hard disk image in between), mathtest and audiotest give the same output as .NET;
+hello, sprites, targets (`GetData` reads {255, 255, 0, 255}), scene3d, effects3d, envmap3d,
+skinned3d, skinnedmodel and level look like the Wii's and the MonoGame frames (the 3D ones at
+another moment of their animation); input sees the pad xemu offers; audio (20 buffers a second,
+3 pending, as on the PC) and xact give the PC's states. Games: spaceinvaders640, platformer,
+platformer2d (with its song) and spacepatroldc run and look right, with sound (heard in xemu by
+the user); sprites, platformer and platformer2d look right with `XBOX_TEXTURES=16` (the
+platformer's backgrounds with the bands of 16 bits); sprites, targets, scene3d, platformer and
+spacepatroldc also ran at 720p, sprites and targets with the console set to widescreen at 480
+lines (drawn squeezed, for the television to stretch) (xemu with
+`[sys] avpack = 'hdtv'` and an EEPROM copy with 480p and 720p switched on); spacepatroldc looks
+the same lit by the NV2A and by the core; scene3d's lit, textured cube with specular (its angle
+fixed for the comparison) differs by at most 30 of 255 on the face with the highlight, which
+is the centre-to-eye half vector. Started from a folder on the hard disk (copied there from a
+disc and launched by a small nxdk program), savetest gives the same lines in `log.txt` as on
+the serial port and sprites finds its package and keeps its `log.txt` when xemu is killed.
+xemu's timing is not the console's: no speed claims for the hardware.
 
 Wii (Dolphin 2606a, Direct3D 11, the console set to 16:9; real hardware not checked):
 savetest (two runs, `save.bin` on the SD card in between), mathtest and audiotest give the same
