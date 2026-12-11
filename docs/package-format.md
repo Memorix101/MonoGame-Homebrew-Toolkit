@@ -22,7 +22,7 @@ table and the string table once when the game starts, and each asset when it is 
 | Offset | Type    | Field        | Meaning                                          |
 |-------:|---------|--------------|--------------------------------------------------|
 | 0      | char[4] | `magic`      | `"XPKG"`                                         |
-| 4      | u8      | `platform`   | 1 PC, 2 Dreamcast, 3 PSP, 4 Wii, 5 Xbox           |
+| 4      | u8      | `platform`   | 1 PC (also SDL2 and the web), 2 Dreamcast, 3 PSP, 4 Wii, 5 Xbox |
 | 5      | u8      | `big_endian` | 0 little-endian, 1 big-endian                     |
 | 6      | u16     | `version`    | 1                                                |
 | 8      | u32     | `file_size`  | size of the whole file                           |

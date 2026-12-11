@@ -2,7 +2,8 @@
 
 Runs XNA 4.0 and MonoGame games, unchanged C# source included, on hardware .NET never ran on.
 The toolkit compiles a game to C and links it against a small runtime with one platform layer
-per system. Supported are PC, Dreamcast, Wii, OG Xbox and PSP. Platforms can be extended.
+per system. Supported are PC, the browser (Emscripten), Dreamcast, Wii, OG Xbox and PSP, and an
+SDL2 layer as the base for further ports. Platforms can be extended.
 
 <p align="center">
   <img src="docs/images/monogame_retro_build_pipeline.svg" width="75%"> 
@@ -58,7 +59,8 @@ The tests compare these games frame by frame with real MonoGame:
 | 2D Platformer (MonoGame 3.5 + Farseer Physics) | plays; frame-compared with gamepad input | disc image builds | 60 fps (scripted run) | 60 fps (scripted run) | runs |
 | XNA Space Patrol (3D) | identical at frames 60 and 240 | runs (640x480 patch); performance work paused | 60 fps (patch) | 60 fps (patch) | runs (patch) |
 
-PSP, Wii and Xbox were checked in emulators only.
+PSP, Wii and Xbox were checked in emulators only. The SDL2 build and the web build (in Firefox)
+pass the PC's tests, these games' frames included.
 
 Where a console needs it, the games stay unchanged and get patches applied to a copy
 ([games/patches](games/patches/README.md)).
@@ -67,7 +69,8 @@ Where a console needs it, the games stay unchanged and get patches applied to a 
 
 Host: WSL2 or Linux with the .NET 8 SDK, gcc, `libgl-dev` and `libx11-dev`. For the Dreamcast,
 you also need KallistiOS in `/opt/toolchains/dc`, for the PSP pspdev, for the Wii devkitPro's
-devkitPPC and libogc, for the Xbox nxdk. Exact versions are in
+devkitPPC and libogc, for the Xbox nxdk, for the SDL2 build `libsdl2-dev` and `libgles-dev`,
+for the browser the Emscripten SDK in `~/emsdk`. Exact versions are in
 [docs/building.md](docs/building.md).
 
 ```sh
@@ -87,6 +90,8 @@ make game GAME=platformer PLATFORM=dreamcast DC_MEDIA=cd   # a self-booting .cdi
 make game GAME=platformer PLATFORM=psp                     # build/psp/platformer/EBOOT.PBP
 make stb && make game GAME=platformer PLATFORM=wii         # build/wii/platformer/sd/ (SD card)
 make nxdk-gles11 && make game GAME=platformer PLATFORM=xbox  # build/xbox/platformer/platformer.iso
+make game GAME=platformer PLATFORM=sdl2                    # build/sdl2/platformer/platformer (SDL2, OpenGL ES 2.0)
+make serve GAME=platformer PLATFORM=web                    # build/web/platformer/index.html, on http://localhost:8000/
 ```
 
 [docs/building.md](docs/building.md) describes the test hooks (`MGRT_FRAMES`, `MGRT_SCREENSHOT`,
@@ -108,6 +113,7 @@ GAME_CONTENT_mygame := /home/me/MyGame/Content         # the folder with Content
 ```sh
 make run GAME=mygame                    # PC first: build/pc/mygame/
 make game GAME=mygame PLATFORM=psp      # then a console: dreamcast, psp, wii, xbox
+make serve GAME=mygame PLATFORM=web     # or the browser (sdl2: the host through SDL2)
 ```
 
 The project may be a MonoGame 3.x project (old Visual Studio format or SDK style) or an XNA 4.0
@@ -163,7 +169,8 @@ make test     # everything below, plus the API scan of the target games
 framework/bcl        mini base class library (System.*), C#
 framework/xna        Microsoft.Xna.Framework.* (MonoGame 3.5 API), C#
 runtime/core         platform-independent C runtime
-runtime/platform     pc (raylib), dreamcast (KallistiOS), psp (pspdev), wii (libogc), xbox (nxdk)
+runtime/platform     pc (raylib), sdl2 (SDL2 + OpenGL ES 2.0; the web through Emscripten),
+                     dreamcast (KallistiOS), psp (pspdev), wii (libogc), xbox (nxdk)
 runtime/third_party  IL2C runtime (patched)
 tools/translator     mgrtlink, IL2C
 tools/xnapipe        content pipeline front end and platform bakers

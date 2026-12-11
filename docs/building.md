@@ -16,7 +16,10 @@ Host: WSL2 (Ubuntu 24.04) on Windows, repository on the Linux file system.
 | devkitPro (Wii) | devkitPPC gcc 16.2.0, libogc 3.2.1 (`wii-dev`, `/opt/devkitpro`) | Wii: devkitPro's pacman (`sudo dkp-pacman -S wii-dev`; its installer comes from apt.devkitpro.org, which refuses command-line downloads: fetch `install-devkitpro-pacman` with a browser). The build finds it in `/opt/devkitpro` (or `DEVKITPRO`) |
 | nxdk (Xbox) | `29638d0` (2026-06-05), clang 18.1.3 and lld | Xbox: built with its SDL (`make NXDK_SDL=y` in one of its samples builds the libraries, cxbe and extract-xiso). The build finds it in `NXDK_DIR`, `~/nxdk/nxdk` or `~/nxdk` |
 | nxdk-gles11 | `8e451fa` (with its arena submodule `30a1d31`) | Xbox: OpenGL ES 1.1 on nxdk's pbkit. `make nxdk-gles11` fetches it at the commits in the `Makefile` into `third_party/nxdk-gles11`; it is compiled into the game |
-| stb_vorbis | stb `6b5799b` | Wii, Xbox, PSP (long songs): decodes the songs. `make stb` fetches `stb_vorbis.c` at the commit in the `Makefile` into `third_party/stb` |
+| SDL2 | 2.30.0 (Ubuntu `libsdl2-dev`), Mesa's `libGLESv2` (`libgles-dev`) | `PLATFORM=sdl2`: found with `sdl2-config` |
+| Emscripten | 5.0.0 (emsdk `latest` of 2026-12-11), its SDL2 port | `PLATFORM=web`: `git clone https://github.com/emscripten-core/emsdk ~/emsdk && cd ~/emsdk && ./emsdk install latest && ./emsdk activate latest`. The build calls `~/emsdk/upstream/emscripten/emcc` (or under `EMSDK`); the first build fetches and builds the SDL2 port |
+| Firefox | 162.0 | `make web-test` runs the web builds in it, headless |
+| stb_vorbis | stb `6b5799b` | SDL2, web, Wii, Xbox, PSP (long songs): decodes the songs. `make stb` fetches `stb_vorbis.c` at the commit in the `Makefile` into `third_party/stb` |
 | IL2C | `e9ee18f1` (devel, 2022), vendored and patched | `tools/translator/il2c`, `runtime/third_party/il2c` |
 | Mono.Cecil | 0.11.4 | mgrtlink, mgrtscan, IL2C |
 | Roslyn | Microsoft.CodeAnalysis.CSharp 4.8.0 | mgrtscan |
@@ -27,8 +30,8 @@ Host: WSL2 (Ubuntu 24.04) on Windows, repository on the Linux file system.
 ```
 make raylib            # raylib for the PC build into third_party/
 make minizip           # libminizip for Assimp (models), unless libminizip1t64 is installed
-make sh4zam            # sh4zam for the PC, PSP, Wii and Xbox builds into third_party/ (the Dreamcast uses kos-ports)
-make stb               # stb_vorbis for the PSP, Wii and Xbox builds into third_party/
+make sh4zam            # sh4zam for the PC, SDL2, web, PSP, Wii and Xbox builds into third_party/ (the Dreamcast uses kos-ports)
+make stb               # stb_vorbis for the SDL2, web, PSP, Wii and Xbox builds into third_party/
 make nxdk-gles11       # nxdk-gles11 for the Xbox build into third_party/
 games/fetch.sh         # the target games at their pinned commits (for make scan)
 ```
@@ -46,6 +49,11 @@ make game GAME=platformer PLATFORM=psp PSP_TEXTURES=16   # 16-bit textures: buil
 make game GAME=platformer PLATFORM=xbox XBOX_TEXTURES=16 # 16-bit textures: build/xbox-tex16/platformer
 make game GAME=hello PLATFORM=wii          # build/wii/hello/sd/: apps/hello/boot.dol, meta.xml, data/
 make game GAME=hello PLATFORM=xbox         # build/xbox/hello/hello.iso (and disc/: default.xbe, data/)
+make game GAME=hello PLATFORM=sdl2         # build/sdl2/hello/hello (SDL2 and OpenGL ES 2.0, the PC's package)
+make game GAME=hello PLATFORM=web          # build/web/hello/index.html, .js, .wasm, .data
+make serve GAME=hello PLATFORM=web         # ... and a web server for it (PORT=8000)
+make test PLATFORM=sdl2                    # the tests with the SDL2 build instead of the PC's
+make web-test                              # the tests with the web build in headless Firefox (WEB_TESTS="sprites xact")
 make poc                                   # milestone 1 proof of concept and feature checks
 make smoke                                 # milestone 3 smoke test (PC, screenshot check)
 make conformance                           # math types vs. real MonoGame 3.5 (milestone 4)
@@ -231,6 +239,30 @@ hardware writes them to memory). The card is synced back to the folder when the 
 itself (`exit`), not when Dolphin is killed. The screenshot script is
 `tools/dc/flycast_shot.ps1 -proc Dolphin`.
 
+## SDL2 and the web
+
+`PLATFORM=sdl2` builds the game on SDL2 and OpenGL ES 2.0 (runtime/platform/sdl2) for the host:
+`build/sdl2/<game>/<game>`, run like the PC build (`MGRT_DATA`, the test hooks). It reads the
+PC's package and uses the mixer the consoles use. Its purpose is to be the base for what SDL2
+runs on: `SDL2_CC`, `SDL2_CFLAGS` and `SDL2_LIBS` set another compiler and SDL2. `MGRT_GL=es3`,
+`es2` or `gl` picks the context (default: the first of these that the system gives).
+
+`PLATFORM=web` builds that layer with Emscripten: `build/web/<game>/index.html` with `index.js`,
+`index.wasm` and `index.data` (the package, which the page loads into its virtual file system
+before the program starts). Browsers load these over HTTP only: `make serve GAME=<game>
+PLATFORM=web` builds and serves the directory on `http://localhost:8000/` (`PORT=`); for a web
+site, copy the four files. The page is Emscripten's default one (a canvas and the program's
+output under it). The game's loop is not changed: the build uses Asyncify, and the end of a
+frame waits for the browser's next one. Saves are kept in the browser's IndexedDB, per site.
+Sound starts with the first key, click or button (browsers do not let a page play before). The
+page's query string is the program's environment: `index.html?MGRT_PROFILE=1&MGRT_NOAUDIO=1`.
+`WEB_DEFS` adds compiler options. The memory grows as needed from 64 MB.
+
+`make web-test` (after `make test`, for the conformance references) runs the PC's tests on the
+web builds: tests/web_run.py serves a build, opens it in headless Firefox (`FIREFOX=` for
+another binary) with the test's environment in the query string, and the page posts what the
+program printed and the last frame back.
+
 ## Xbox
 
 `PLATFORM=xbox` builds an XBE with nxdk (clang and lld; cxbe makes `default.xbe`) and a disc
@@ -324,6 +356,14 @@ WSL interop must be registered to start Windows programs from WSL. With `systemd
 restart WSL.
 
 ## What was checked
+
+SDL2 and the web (2026-12-11): `make test PLATFORM=sdl2` passes on the host (WSLg, Mesa), and
+`make web-test` passes in headless Firefox 162: mathtest, savetest (two starts of the page, the
+save in IndexedDB in between) and audiotest give the same output as .NET, input and xact their
+expected output, and hello, sprites, scene3d, effects3d, envmap3d, skinned3d, skinnedmodel,
+level, targets and the four games' frames compare with MonoGame's within the PC's limits. Not
+checked by a test: sound as it is heard, game controllers, the frame pacing on a real screen,
+other browsers.
 
 Xbox (xemu 0.8.139, hard FPU off; real hardware not checked): savetest (two starts, the saved
 game on the hard disk image in between), mathtest and audiotest give the same output as .NET;

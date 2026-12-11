@@ -6,7 +6,7 @@
 #   make scan-docs  same, and copy the reports to docs/api-scan/
 #   make poc        milestone 1 proof of concept and feature checks on the PC
 #   make raylib     download raylib into third_party/ (once, for the PC build)
-#   make game GAME=hello [PLATFORM=dreamcast|psp|wii|xbox]   translate and build a game
+#   make game GAME=hello [PLATFORM=sdl2|web|dreamcast|psp|wii|xbox]   translate and build a game
 #   make run GAME=hello                         build and run it on the PC
 #   make test       feature checks (PC), smoke test and the API scan
 
@@ -29,7 +29,7 @@ content_srcs = $(if $(1),$(shell find $(1) -maxdepth 3 -type f -not -name '* *' 
 srcs = $(shell find $(1) \( -name '*.cs' -o -name '*.csproj' \) -not -name '* *' -not -path '*/obj/*' -not -path '*/bin/*')
 
 .PHONY: override-new override-accept override-find
-.PHONY: all tools scan scan-docs poc test clean raylib minizip sh4zam stb nxdk-gles11 game run smoke conformance conformance-save conformance-audio reference sprites scene3d targets input xact effects3d envmap3d skinned3d skinnedmodel level
+.PHONY: all tools serve web-test scan scan-docs poc test clean raylib minizip sh4zam stb nxdk-gles11 game run smoke conformance conformance-save conformance-audio reference sprites scene3d targets input xact effects3d envmap3d skinned3d skinnedmodel level
 
 all: tools
 tools: $(IL2C) $(XRLINK) $(XRSCAN) $(BCL_DLL) $(XNA_DLL) $(XNAPIPE)
@@ -354,6 +354,42 @@ else ifeq ($(PLATFORM),xbox)
   PLAT_LIBS   := -Wl,-include:_automount_d_drive -Wl,-stack:1048576 -Wl,-map:$(GAME_OUT)/$(GAME).map $(addprefix $(NXDK_DIR)/lib/,libSDL2.lib libpbkit.lib libwinapi.lib \
                  xboxkrnl/libxboxkrnl.lib libxboxrt.lib libpdclib.lib libnxdk_hal.lib libnxdk.lib nxdk_usb.lib \
                  libnxdk_automount_d.lib)
+else ifeq ($(PLATFORM),sdl2)
+  # SDL2 with OpenGL ES 2.0 (runtime/platform/sdl2): the PC's package, the shared mixer. The
+  # base for what SDL2 runs on; here the host's SDL2 (sdl2-config) and libGLESv2.
+  # SDL2_CC, SDL2_CFLAGS, SDL2_LIBS: another compiler and SDL2.
+  PKG_PLATFORM := pc
+  SDL2_CC     ?= gcc
+  SDL2_CFLAGS ?= $(shell sdl2-config --cflags)
+  SDL2_LIBS   ?= $(shell sdl2-config --libs) -lGLESv2 -lm
+  GAME_EXE    := $(GAME_OUT)/$(GAME)
+  GAME_CC     := $(SDL2_CC)
+  GAME_CFLAGS := $(RT_CFLAGS) -O1 -g -Wno-discarded-qualifiers -Wno-incompatible-pointer-types -Wno-int-conversion \
+                 $(SDL2_CFLAGS) -I$(SH4ZAM)/include -I$(STB)
+  PLAT_SRCS   := $(wildcard runtime/platform/sdl2/*.c) runtime/platform/mgrt_file_stdio.c $(SH4ZAM_SRCS) \
+                 runtime/platform/mgrt_mixer.c runtime/platform/mgrt_vorbis.c
+  PLAT_LIBS   := $(SDL2_LIBS)
+else ifeq ($(PLATFORM),web)
+  # The browser (Emscripten, EMSDK or ~/emsdk): the SDL2 layer on Emscripten's SDL2 and WebGL,
+  # build/web/<game>/index.html with .js, .wasm and .data (the package, loaded into the virtual
+  # file system as /data). Asyncify lets the game's loop give way to the browser at the end of
+  # a frame. Open it through a web server (`make serve GAME=...`), not as a file.
+  PKG_PLATFORM := pc
+  EMSDK       ?= $(HOME)/emsdk
+  EMCC        := $(EMSDK)/upstream/emscripten/emcc
+  GAME_EXE    := $(GAME_OUT)/index.html
+  GAME_CC     := $(EMCC)
+  GAME_CFLAGS := $(RT_CFLAGS) -O2 -DIL2C_RETRO -sUSE_SDL=2 -I$(SH4ZAM)/include -DSHZ_TLS_MODEL=0 -I$(STB) \
+                 -Wno-incompatible-pointer-types -Wno-int-conversion -Wno-incompatible-pointer-types-discards-qualifiers \
+                 $(WEB_DEFS)
+  PLAT_SRCS   := $(wildcard runtime/platform/sdl2/*.c) runtime/platform/mgrt_file_stdio.c $(SH4ZAM_SRCS) \
+                 runtime/platform/mgrt_mixer.c runtime/platform/mgrt_vorbis.c
+  # the stack: the translated code needs more than Emscripten's 64 KB, and Asyncify keeps a
+  # copy of it while the browser has the turn
+  PLAT_LIBS   := -sASYNCIFY -sASYNCIFY_STACK_SIZE=1048576 -sSTACK_SIZE=1048576 -sALLOW_MEMORY_GROWTH -sINITIAL_MEMORY=67108864 \
+                 -sMAX_WEBGL_VERSION=2 -sEXIT_RUNTIME=1 -lidbfs.js --pre-js runtime/platform/sdl2/web_pre.js \
+                 $(if $(GAME_PKG),--preload-file $(GAME_DATA)@/data)
+  GAME_PRELOAD := $(GAME_PKG) runtime/platform/sdl2/web_pre.js
 else
   GAME_EXE  := $(GAME_OUT)/$(GAME)
   GAME_CC   := gcc
@@ -445,6 +481,15 @@ $(or $(GAME_LINKED),$(GAME_EXE)): $(GAME_BUILD_C) $(CORE_SRCS) $(PLAT_SRCS) $(IL
 	@echo "  CC      $@"
 	@$(GAME_CC) $(GAME_CFLAGS) $(IL2C_SRCS) $< $(CORE_SRCS) $(PLAT_SRCS) $(GAME_ROMDISK) -o $@ $(PLAT_LIBS)
 
+ifeq ($(PLATFORM),web)
+$(GAME_EXE): $(GAME_PRELOAD)
+
+# A web server for the build (the browser does not load .wasm and .data from a file).
+serve: game
+	@echo "http://localhost:$(or $(PORT),8000)/"
+	cd $(GAME_OUT) && python3 -m http.server $(or $(PORT),8000)
+endif
+
 ifeq ($(PLATFORM),psp)
 $(GAME_EXE): $(GAME_LINKED)
 	psp-fixup-imports $<
@@ -486,7 +531,7 @@ gcstress: $(GAME_BUILD_C) $(GAME_PKG)
 # Only the assets the game loads (mgrtlink --assets) go into the package.
 $(GAME_PKG): $(XNAPIPE) $(call content_srcs,$(GAME_CONTENT_SRC)) $(GAME_ASSETS) $(GAME_PIPELINE_DLL) $(if $(GAME_CONTENTPROJ),$(GAME_CONTENT)/Content.mgcb)
 	@mkdir -p $(dir $@)
-	$(DOTNET) $(XNAPIPE) --platform $(PLATFORM) --content $(GAME_CONTENT) --out $@ --assets $(GAME_ASSETS) \
+	$(DOTNET) $(XNAPIPE) --platform $(or $(PKG_PLATFORM),$(PLATFORM)) --content $(GAME_CONTENT) --out $@ --assets $(GAME_ASSETS) \
 		--readers-out $(GAME_READERS) $(if $(GAME_PIPELINE_DLL),--reference $(GAME_PIPELINE_DLL)) \
 		$(if $(or $(and $(filter psp,$(PLATFORM)),$(filter 16,$(PSP_TEXTURES))),$(and $(filter xbox,$(PLATFORM)),$(filter 16,$(XBOX_TEXTURES)))),--textures16 1) \
 		$(if $(wildcard $(BUILD)/games/$(GAME)/files.txt),--files $(BUILD)/games/$(GAME)/files.txt)
@@ -502,11 +547,14 @@ $(GAME_OUT)/romdisk.o: $(GAME_PKG)
 run: game
 	MGRT_DATA=$(GAME_DATA) ./$(GAME_EXE)
 
+# The tests run the PC build, or with PLATFORM=sdl2 (`make test PLATFORM=sdl2`) the SDL2 one.
+TEST_PLATFORM := $(if $(filter sdl2,$(PLATFORM)),sdl2,pc)
+
 # Smoke test (milestone 3): 120 frames, the screenshot must show the clear colour.
 smoke:
 	$(MAKE) game GAME=hello
-	MGRT_FRAMES=120 MGRT_SCREENSHOT=$(BUILD)/pc/hello/smoke.png ./$(BUILD)/pc/hello/hello
-	python3 tests/smoke/check_pixel.py $(BUILD)/pc/hello/smoke.png 100 149 237
+	MGRT_FRAMES=120 MGRT_SCREENSHOT=$(BUILD)/$(TEST_PLATFORM)/hello/smoke.png ./$(BUILD)/$(TEST_PLATFORM)/hello/hello
+	python3 tests/smoke/check_pixel.py $(BUILD)/$(TEST_PLATFORM)/hello/smoke.png 100 149 237
 
 # Screenshot tests against real MonoGame (milestone 5). `make reference GAME=sprites` runs the
 # game under MonoGame 3.8 DesktopGL with tests/reference/ReferenceHarness.cs (needs a display,
@@ -522,51 +570,51 @@ reference: $(GAME_REFPROJ) $(XNAPIPE) $(GAME_PIPELINE_DLL)
 
 sprites:
 	$(MAKE) game GAME=sprites
-	MGRT_DATA=$(BUILD)/pc/sprites/data MGRT_FRAMES=10 MGRT_SCREENSHOT=$(BUILD)/pc/sprites/screenshot.png ./$(BUILD)/pc/sprites/sprites
-	python3 tests/compare_png.py tests/expected/sprites-10.png $(BUILD)/pc/sprites/screenshot.png 24 0.5 $(BUILD)/pc/sprites/diff.png
+	MGRT_DATA=$(BUILD)/$(TEST_PLATFORM)/sprites/data MGRT_FRAMES=10 MGRT_SCREENSHOT=$(BUILD)/$(TEST_PLATFORM)/sprites/screenshot.png ./$(BUILD)/$(TEST_PLATFORM)/sprites/sprites
+	python3 tests/compare_png.py tests/expected/sprites-10.png $(BUILD)/$(TEST_PLATFORM)/sprites/screenshot.png 24 0.5 $(BUILD)/$(TEST_PLATFORM)/sprites/diff.png
 
 # 3D (BasicEffect, buffers, depth, culling, fog) against real MonoGame, frame 10.
 # AlphaTestEffect (and the other built-in effects) against MonoGame, frame 10.
 effects3d:
 	$(MAKE) game GAME=effects3d
-	MGRT_FRAMES=10 MGRT_SCREENSHOT=$(BUILD)/pc/effects3d/screenshot.png ./$(BUILD)/pc/effects3d/effects3d
-	python3 tests/compare_png.py tests/expected/effects3d-10.png $(BUILD)/pc/effects3d/screenshot.png 24 0.5 $(BUILD)/pc/effects3d/diff.png
+	MGRT_FRAMES=10 MGRT_SCREENSHOT=$(BUILD)/$(TEST_PLATFORM)/effects3d/screenshot.png ./$(BUILD)/$(TEST_PLATFORM)/effects3d/effects3d
+	python3 tests/compare_png.py tests/expected/effects3d-10.png $(BUILD)/$(TEST_PLATFORM)/effects3d/screenshot.png 24 0.5 $(BUILD)/$(TEST_PLATFORM)/effects3d/diff.png
 
 # SkinnedEffect against MonoGame, frame 10.
 skinned3d:
 	$(MAKE) game GAME=skinned3d
-	MGRT_FRAMES=10 MGRT_SCREENSHOT=$(BUILD)/pc/skinned3d/screenshot.png ./$(BUILD)/pc/skinned3d/skinned3d
-	python3 tests/compare_png.py tests/expected/skinned3d-10.png $(BUILD)/pc/skinned3d/screenshot.png 24 0.5 $(BUILD)/pc/skinned3d/diff.png
+	MGRT_FRAMES=10 MGRT_SCREENSHOT=$(BUILD)/$(TEST_PLATFORM)/skinned3d/screenshot.png ./$(BUILD)/$(TEST_PLATFORM)/skinned3d/skinned3d
+	python3 tests/compare_png.py tests/expected/skinned3d-10.png $(BUILD)/$(TEST_PLATFORM)/skinned3d/screenshot.png 24 0.5 $(BUILD)/$(TEST_PLATFORM)/skinned3d/diff.png
 
 # A skinned model through a game's own content processor (XNA's SkinnedModelProcessor), its
 # SkinningData read from the model's Tag (XNB, readers made by mgrtlink), animated, frame 40.
 skinnedmodel:
 	$(MAKE) game GAME=skinnedmodel
-	MGRT_DATA=$(BUILD)/pc/skinnedmodel/data MGRT_FRAMES=40 MGRT_SCREENSHOT=$(BUILD)/pc/skinnedmodel/screenshot.png ./$(BUILD)/pc/skinnedmodel/skinnedmodel
-	python3 tests/compare_png.py tests/expected/skinnedmodel-40.png $(BUILD)/pc/skinnedmodel/screenshot.png 24 0.5 $(BUILD)/pc/skinnedmodel/diff.png
+	MGRT_DATA=$(BUILD)/$(TEST_PLATFORM)/skinnedmodel/data MGRT_FRAMES=40 MGRT_SCREENSHOT=$(BUILD)/$(TEST_PLATFORM)/skinnedmodel/screenshot.png ./$(BUILD)/$(TEST_PLATFORM)/skinnedmodel/skinnedmodel
+	python3 tests/compare_png.py tests/expected/skinnedmodel-40.png $(BUILD)/$(TEST_PLATFORM)/skinnedmodel/screenshot.png 24 0.5 $(BUILD)/$(TEST_PLATFORM)/skinnedmodel/diff.png
 
 # Content from a game's own importer, processor, writer and reader (with a texture it builds).
 level:
 	$(MAKE) game GAME=level
-	MGRT_DATA=$(BUILD)/pc/level/data MGRT_FRAMES=10 MGRT_SCREENSHOT=$(BUILD)/pc/level/screenshot.png ./$(BUILD)/pc/level/level
-	python3 tests/compare_png.py tests/expected/level-10.png $(BUILD)/pc/level/screenshot.png 24 0.5 $(BUILD)/pc/level/diff.png
+	MGRT_DATA=$(BUILD)/$(TEST_PLATFORM)/level/data MGRT_FRAMES=10 MGRT_SCREENSHOT=$(BUILD)/$(TEST_PLATFORM)/level/screenshot.png ./$(BUILD)/$(TEST_PLATFORM)/level/level
+	python3 tests/compare_png.py tests/expected/level-10.png $(BUILD)/$(TEST_PLATFORM)/level/screenshot.png 24 0.5 $(BUILD)/$(TEST_PLATFORM)/level/diff.png
 
 # EnvironmentMapEffect and TextureCube against MonoGame, frame 10.
 envmap3d:
 	$(MAKE) game GAME=envmap3d
-	MGRT_DATA=$(BUILD)/pc/envmap3d/data MGRT_FRAMES=10 MGRT_SCREENSHOT=$(BUILD)/pc/envmap3d/screenshot.png ./$(BUILD)/pc/envmap3d/envmap3d
-	python3 tests/compare_png.py tests/expected/envmap3d-10.png $(BUILD)/pc/envmap3d/screenshot.png 24 0.5 $(BUILD)/pc/envmap3d/diff.png
+	MGRT_DATA=$(BUILD)/$(TEST_PLATFORM)/envmap3d/data MGRT_FRAMES=10 MGRT_SCREENSHOT=$(BUILD)/$(TEST_PLATFORM)/envmap3d/screenshot.png ./$(BUILD)/$(TEST_PLATFORM)/envmap3d/envmap3d
+	python3 tests/compare_png.py tests/expected/envmap3d-10.png $(BUILD)/$(TEST_PLATFORM)/envmap3d/screenshot.png 24 0.5 $(BUILD)/$(TEST_PLATFORM)/envmap3d/diff.png
 
 scene3d:
 	$(MAKE) game GAME=scene3d
-	MGRT_DATA=$(BUILD)/pc/scene3d/data MGRT_FRAMES=10 MGRT_SCREENSHOT=$(BUILD)/pc/scene3d/screenshot.png ./$(BUILD)/pc/scene3d/scene3d
-	python3 tests/compare_png.py tests/expected/scene3d-10.png $(BUILD)/pc/scene3d/screenshot.png 24 0.5 $(BUILD)/pc/scene3d/diff.png
+	MGRT_DATA=$(BUILD)/$(TEST_PLATFORM)/scene3d/data MGRT_FRAMES=10 MGRT_SCREENSHOT=$(BUILD)/$(TEST_PLATFORM)/scene3d/screenshot.png ./$(BUILD)/$(TEST_PLATFORM)/scene3d/scene3d
+	python3 tests/compare_png.py tests/expected/scene3d-10.png $(BUILD)/$(TEST_PLATFORM)/scene3d/screenshot.png 24 0.5 $(BUILD)/$(TEST_PLATFORM)/scene3d/diff.png
 
 # Render targets, scissor, Clear in a viewport against real MonoGame, frame 10.
 targets:
 	$(MAKE) game GAME=targets
-	MGRT_DATA=$(BUILD)/pc/targets/data MGRT_FRAMES=10 MGRT_SCREENSHOT=$(BUILD)/pc/targets/screenshot.png ./$(BUILD)/pc/targets/targets
-	python3 tests/compare_png.py tests/expected/targets-10.png $(BUILD)/pc/targets/screenshot.png 24 0.5 $(BUILD)/pc/targets/diff.png
+	MGRT_DATA=$(BUILD)/$(TEST_PLATFORM)/targets/data MGRT_FRAMES=10 MGRT_SCREENSHOT=$(BUILD)/$(TEST_PLATFORM)/targets/screenshot.png ./$(BUILD)/$(TEST_PLATFORM)/targets/targets
+	python3 tests/compare_png.py tests/expected/targets-10.png $(BUILD)/$(TEST_PLATFORM)/targets/screenshot.png 24 0.5 $(BUILD)/$(TEST_PLATFORM)/targets/diff.png
 
 # Conformance (milestone 4): the math types against real MonoGame 3.5 on .NET.
 CONF := $(BUILD)/conformance/math
@@ -575,7 +623,7 @@ conformance:
 	$(DOTNET) build tests/conformance/MathTest -c Release -nologo -v q -p:Reference=MonoGame -o $(CONF)/reference
 	$(DOTNET) $(CONF)/reference/MathTest.dll > $(CONF)/reference.txt
 	$(MAKE) game GAME=mathtest
-	./$(BUILD)/pc/mathtest/mathtest > $(CONF)/translated.txt
+	./$(BUILD)/$(TEST_PLATFORM)/mathtest/mathtest > $(CONF)/translated.txt
 	python3 tests/conformance/compare.py $(CONF)/reference.txt $(CONF)/translated.txt
 
 # Saving (File, StreamWriter, BinaryReader/Writer, IsolatedStorage, XNA Storage): two runs on
@@ -589,8 +637,8 @@ conformance-save:
 	$(MAKE) game GAME=savetest
 	rm -f $(CONF)/save-translated.bin
 	@# (the test has no content package: the runtime says so, which is not compared)
-	MGRT_SAVE=$(CONF)/save-translated.bin ./$(BUILD)/pc/savetest/savetest | grep -v '^mgrt: ' > $(CONF)/save-translated.txt
-	MGRT_SAVE=$(CONF)/save-translated.bin ./$(BUILD)/pc/savetest/savetest | grep -v '^mgrt: ' >> $(CONF)/save-translated.txt
+	MGRT_SAVE=$(CONF)/save-translated.bin ./$(BUILD)/$(TEST_PLATFORM)/savetest/savetest | grep -v '^mgrt: ' > $(CONF)/save-translated.txt
+	MGRT_SAVE=$(CONF)/save-translated.bin ./$(BUILD)/$(TEST_PLATFORM)/savetest/savetest | grep -v '^mgrt: ' >> $(CONF)/save-translated.txt
 	python3 tests/conformance/compare.py $(CONF)/save-reference.txt $(CONF)/save-translated.txt
 
 # Audio (sizes, durations, argument checks, states, buffer queues, MediaQueue) against
@@ -600,9 +648,9 @@ conformance-audio:
 	$(DOTNET) build tests/conformance/AudioTest -c Release -nologo -v q -p:Reference=MonoGame -o $(CONF)/audio-reference
 	cd $(CONF)/audio-reference && $(DOTNET) AudioTest.dll 2>/dev/null > ../audio-reference.txt
 	$(MAKE) game GAME=audiotest
-	./$(BUILD)/pc/audiotest/audiotest 2>/dev/null | grep -v '^mgrt: ' > $(CONF)/audio-translated.txt
+	./$(BUILD)/$(TEST_PLATFORM)/audiotest/audiotest 2>/dev/null | grep -v '^mgrt: ' > $(CONF)/audio-translated.txt
 	python3 tests/conformance/compare.py $(CONF)/audio-reference.txt $(CONF)/audio-translated.txt
-	MGRT_NOAUDIO=1 ./$(BUILD)/pc/audiotest/audiotest 2>/dev/null | grep -v '^mgrt: ' > $(CONF)/audio-silent.txt
+	MGRT_NOAUDIO=1 ./$(BUILD)/$(TEST_PLATFORM)/audiotest/audiotest 2>/dev/null | grep -v '^mgrt: ' > $(CONF)/audio-silent.txt
 	python3 tests/conformance/compare.py $(CONF)/audio-reference.txt $(CONF)/audio-silent.txt
 
 # Mouse (scripted, in a window twice the back buffer's size: positions come back in back buffer
@@ -610,23 +658,28 @@ conformance-audio:
 input:
 	$(MAKE) game GAME=input
 	MGRT_FRAMES=60 MGRT_WINDOW=800x600 MGRT_MOUSE="5-9:10,20,0;10-12:10,20,1;13-14:399,299,4,240;40-59:-3,350,2" \
-		./$(BUILD)/pc/input/input 2>/dev/null | grep -v '^mgrt: ' > $(BUILD)/pc/input/output.txt
-	diff tests/smoke/InputGame/expected.txt $(BUILD)/pc/input/output.txt && echo "input: ok"
+		./$(BUILD)/$(TEST_PLATFORM)/input/input 2>/dev/null | grep -v '^mgrt: ' > $(BUILD)/$(TEST_PLATFORM)/input/output.txt
+	diff tests/smoke/InputGame/expected.txt $(BUILD)/$(TEST_PLATFORM)/input/output.txt && echo "input: ok"
 
 # XACT with the Spacewar sample's project (xnapipe reads the .xap): cue states at fixed frames.
 xact:
 	$(MAKE) game GAME=xact
-	MGRT_DATA=$(BUILD)/pc/xact/data MGRT_FRAMES=150 ./$(BUILD)/pc/xact/xact 2>/dev/null | grep '^xact:' > $(BUILD)/pc/xact/output.txt
-	diff tests/smoke/XactGame/expected.txt $(BUILD)/pc/xact/output.txt && echo "xact: ok"
-	MGRT_NOAUDIO=1 MGRT_DATA=$(BUILD)/pc/xact/data MGRT_FRAMES=150 ./$(BUILD)/pc/xact/xact 2>/dev/null | grep '^xact:' > $(BUILD)/pc/xact/silent.txt
-	diff tests/smoke/XactGame/expected.txt $(BUILD)/pc/xact/silent.txt && echo "xact (no sound hardware): ok"
+	MGRT_DATA=$(BUILD)/$(TEST_PLATFORM)/xact/data MGRT_FRAMES=150 ./$(BUILD)/$(TEST_PLATFORM)/xact/xact 2>/dev/null | grep '^xact:' > $(BUILD)/$(TEST_PLATFORM)/xact/output.txt
+	diff tests/smoke/XactGame/expected.txt $(BUILD)/$(TEST_PLATFORM)/xact/output.txt && echo "xact: ok"
+	MGRT_NOAUDIO=1 MGRT_DATA=$(BUILD)/$(TEST_PLATFORM)/xact/data MGRT_FRAMES=150 ./$(BUILD)/$(TEST_PLATFORM)/xact/xact 2>/dev/null | grep '^xact:' > $(BUILD)/$(TEST_PLATFORM)/xact/silent.txt
+	diff tests/smoke/XactGame/expected.txt $(BUILD)/$(TEST_PLATFORM)/xact/silent.txt && echo "xact (no sound hardware): ok"
 
 # The target games, unchanged (and the 640x480 variant), against real MonoGame.
 games-test:
-	sh tests/games_test.sh spaceinvaders:60 spaceinvaders:300 spaceinvaders640:60 spaceinvaders640:300 \
+	TEST_PLATFORM=$(TEST_PLATFORM) sh tests/games_test.sh spaceinvaders:60 spaceinvaders:300 spaceinvaders640:60 spaceinvaders640:300 \
 		platformer:10 platformer:300 \
 		"platformer2d:150:20-22:4096;60-250:8;100-110:4096" \
 		spacepatrol:60 spacepatrol:240
+
+# The same tests on the web build, in headless Firefox (after `make test`, whose conformance
+# references they compare with).
+web-test:
+	sh tests/web_test.sh $(WEB_TESTS)
 
 test: poc smoke conformance conformance-save conformance-audio input xact sprites scene3d effects3d envmap3d skinned3d skinnedmodel level targets games-test scan
 
