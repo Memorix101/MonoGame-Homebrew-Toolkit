@@ -6,7 +6,7 @@ per system. Supported are PC, the browser (Emscripten), Dreamcast, Wii, OG Xbox,
 SDL2 layer as the base for further ports. Platforms can be extended.
 
 <p align="center">
-  <img src="docs/images/monogame_retro_build_pipeline.svg" width="49%"> 
+  <img src="docs/images/monogame_retro_build_pipeline.svg" width="%"> 
   <img src="docs/images/deecy.png" width="49%"> 
   <img src="docs/images/psp_platformer.png" width="49%"> 
   <img src="docs/images/wii_platformer.png" width="49%"> 
