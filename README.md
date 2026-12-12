@@ -11,6 +11,7 @@ SDL2 layer as the base for further ports. Platforms can be extended.
   <img src="docs/images/psp_platformer.png" width="75%"> 
   <img src="docs/images/wii_platformer.png" width="75%"> 
   <img src="docs/images/xbox_platformer.png" width="75%"> 
+    <img src="docs/images/web_platformer.png" width="75%"> 
 </p>
 
 
