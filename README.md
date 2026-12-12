@@ -2,16 +2,16 @@
 
 Runs XNA 4.0 and MonoGame games, unchanged C# source included, on hardware .NET never ran on.
 The toolkit compiles a game to C and links it against a small runtime with one platform layer
-per system. Supported are PC, the browser (Emscripten), Dreamcast, Wii, OG Xbox and PSP, and an
+per system. Supported are PC, the browser (Emscripten), Dreamcast, Wii, OG Xbox, PSP and an
 SDL2 layer as the base for further ports. Platforms can be extended.
 
 <p align="center">
-  <img src="docs/images/monogame_retro_build_pipeline.svg" width="75%"> 
-  <img src="docs/images/deecy.png" width="75%"> 
-  <img src="docs/images/psp_platformer.png" width="75%"> 
-  <img src="docs/images/wii_platformer.png" width="75%"> 
-  <img src="docs/images/xbox_platformer.png" width="75%"> 
-    <img src="docs/images/web_platformer.png" width="75%"> 
+  <img src="docs/images/monogame_retro_build_pipeline.svg" width="49%"> 
+  <img src="docs/images/deecy.png" width="49%"> 
+  <img src="docs/images/psp_platformer.png" width="49%"> 
+  <img src="docs/images/wii_platformer.png" width="49%"> 
+  <img src="docs/images/xbox_platformer.png" width="49%"> 
+    <img src="docs/images/web_platformer.png" width="49%"> 
 </p>
 
 
