@@ -95,7 +95,8 @@ make game GAME=platformer PLATFORM=sdl2                    # build/sdl2/platform
 make serve GAME=platformer PLATFORM=web                    # build/web/platformer/index.html, on http://localhost:8000/
 ```
 
-[docs/building.md](docs/building.md) describes the test hooks (`MGRT_FRAMES`, `MGRT_SCREENSHOT`,
+`make game GAME=... DEBUG_LINES=1` builds a variant a debugger steps through in the C# sources.
+[docs/building.md](docs/building.md) describes it, the test hooks (`MGRT_FRAMES`, `MGRT_SCREENSHOT`,
 `MGRT_PAD`, `MGRT_KEYS`, `MGRT_MOUSE`, ...) and how to run the console builds in an emulator.
 
 ## Using it with your own game

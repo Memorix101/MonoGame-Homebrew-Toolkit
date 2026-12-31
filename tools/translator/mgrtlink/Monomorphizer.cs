@@ -763,6 +763,23 @@ namespace Mgrt.Link
                     CatchType = Subst(h.CatchType, ctx),
                 });
             }
+            // The source lines (sequence points of the PDB), for IL2C's #line directives
+            // (make ... DEBUG_LINES=1): a copied method keeps the lines of the one it was made from.
+            if (src.DebugInformation.HasSequencePoints)
+            {
+                var at = new Dictionary<int, Instruction>();
+                foreach (var ins in sb.Instructions)
+                    if (!at.ContainsKey(ins.Offset)) at.Add(ins.Offset, map[ins]);
+                foreach (var sp in src.DebugInformation.SequencePoints)
+                {
+                    if (!at.TryGetValue(sp.Offset, out var first)) continue;
+                    dst.DebugInformation.SequencePoints.Add(new SequencePoint(first, sp.Document)
+                    {
+                        StartLine = sp.StartLine, StartColumn = sp.StartColumn,
+                        EndLine = sp.EndLine, EndColumn = sp.EndColumn,
+                    });
+                }
+            }
         }
 
         private static Instruction Map(Dictionary<Instruction, Instruction> map, Instruction i) =>

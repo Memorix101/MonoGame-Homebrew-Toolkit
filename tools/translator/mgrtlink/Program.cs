@@ -56,8 +56,10 @@ namespace Mgrt.Link
 
             try
             {
+                // with their PDBs, where there are any: the source lines of the methods taken from them
                 var libs = libPaths.Select(p => AssemblyDefinition.ReadAssembly(Path.GetFullPath(p),
-                    new ReaderParameters { AssemblyResolver = resolver, InMemory = true })).ToList();
+                    new ReaderParameters { AssemblyResolver = resolver, InMemory = true,
+                        ReadSymbols = File.Exists(Path.ChangeExtension(Path.GetFullPath(p), ".pdb")) })).ToList();
                 using (var asm = AssemblyDefinition.ReadAssembly(input,
                     new ReaderParameters { AssemblyResolver = resolver, ReadSymbols = hasSymbols, InMemory = true }))
                 {

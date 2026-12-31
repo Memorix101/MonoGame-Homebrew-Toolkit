@@ -83,6 +83,13 @@ def digest(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
+def without_lines(text):
+    """The function as IL2C writes it without DEBUG_LINES=1: no #line directives and none of the
+    IL comments that come with them, so an override matches both variants."""
+    return "".join(l for l in text.splitlines(True)
+                   if not l.startswith("#line ") and not re.match(r"\s*/\* .* \*/\s*$", l))
+
+
 def parse_header(path):
     text = open(path, encoding="utf-8").read()
     m = HEADER_RE.search(text)
@@ -187,7 +194,7 @@ def cmd_apply(gen, bundle, out, directories):
             missing.append("%s (%s): %d generated definitions" % (name, path, len(found)))
             continue
         src, start, end, text = found[0]
-        if digest(text) != fields["generated"]:
+        if digest(text) != fields["generated"] and digest(without_lines(text)) != fields["generated"]:
             stale.append("%s (%s): generated %s, written against %s" % (name, path, digest(text), fields["generated"]))
             continue
         renamed = "static __attribute__((unused)) " + text.replace(name + "(", name + "__mgrt_generated(", 1)

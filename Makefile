@@ -221,12 +221,16 @@ else
   GAME_SRC_DIR  := $(dir $(GAME_PROJ))
 endif
 GAME_BIN  := $(BUILD)/games/$(GAME)/bin
-GAME_GEN  := $(BUILD)/games/$(GAME)/gen
+# DEBUG_LINES=1: the generated C says which C# line each statement comes from (#line, from the
+# PDBs' sequence points), so a debugger steps through the C# sources and addr2line names C#
+# lines. Its own generated code and output directories (-lines); compiler messages then point
+# at the C# too, so it is not the default.
+GAME_GEN  := $(BUILD)/games/$(GAME)/gen$(if $(DEBUG_LINES),-lines)
 # Dreamcast media: DC_MEDIA=romdisk (default: the package inside the ELF, for a bare ELF in an
 # emulator; everything in RAM) or DC_MEDIA=cd (the package on the disc, read when an asset is
 # loaded; build/dreamcast-cd/<game>/<game>.cdi made by mkdcdisc).
 DC_MEDIA  ?= romdisk
-GAME_OUT  := $(BUILD)/$(PLATFORM)$(if $(and $(filter dreamcast,$(PLATFORM)),$(filter cd,$(DC_MEDIA))),-cd)$(if $(and $(filter psp,$(PLATFORM)),$(filter 16,$(PSP_TEXTURES))),-tex16)$(if $(and $(filter xbox,$(PLATFORM)),$(filter 16,$(XBOX_TEXTURES))),-tex16)/$(GAME)
+GAME_OUT  := $(BUILD)/$(PLATFORM)$(if $(and $(filter dreamcast,$(PLATFORM)),$(filter cd,$(DC_MEDIA))),-cd)$(if $(and $(filter psp,$(PLATFORM)),$(filter 16,$(PSP_TEXTURES))),-tex16)$(if $(and $(filter xbox,$(PLATFORM)),$(filter 16,$(XBOX_TEXTURES))),-tex16)$(if $(DEBUG_LINES),-lines)/$(GAME)
 GAME_CONTENTPROJ := $(GAME_CONTENTPROJ_$(GAME))
 ifneq ($(GAME_CONTENTPROJ),)
   GAME_CONTENT     := $(BUILD)/games/$(GAME)/Content
@@ -403,6 +407,12 @@ else
   PLAT_LIBS := $(RAYLIB_LIBS)
 endif
 
+# DEBUG_LINES=1 wants debug information for the lines to end up in (the Xbox: DWARF, which
+# llvm-dwarfdump --lookup=<address> <game>.exe reads; clang would write CodeView there).
+ifneq ($(DEBUG_LINES),)
+  GAME_CFLAGS += -g $(if $(filter xbox,$(PLATFORM)),-gdwarf-4)
+endif
+
 game: $(GAME_EXE) $(GAME_PKG) $(GAME_DISC)
 	@echo "built $(or $(GAME_DISC),$(GAME_EXE))"
 
@@ -455,8 +465,9 @@ $(GAME_GEN)/src/$(GAME_ASM)_bundle.c: $(GAME_BIN)/$(GAME_ASM).dll $(XRLINK) $(IL
 		$(if $(GAME_PKG),--readers $(GAME_READERS)) \
 		--lib $(BCL_DLL) --lib $(XNA_DLL) $(foreach l,$(GAME_LIBS_$(GAME)),--lib "$(subst ?, ,$(l))")
 	rm -rf $(GAME_GEN)
-	DOTNET_ROLL_FORWARD=Major $(DOTNET) $(IL2C) --mode=translation --debug=none --bundler=true \
+	DOTNET_ROLL_FORWARD=Major $(DOTNET) $(IL2C) --mode=translation --debug=$(if $(DEBUG_LINES),full,none) --bundler=true \
 		$(GAME_GEN) $(BUILD)/games/$(GAME)/linked/$(GAME_ASM).dll
+	$(if $(DEBUG_LINES),python3 tools/translator/line_reset.py $(GAME_GEN))
 
 # Hand-written C in place of generated functions (docs/c-overrides.md): overrides/all/ for
 # every game, overrides/<game>/ for one. The build compiles <asm>_build.c, the bundle plus them.

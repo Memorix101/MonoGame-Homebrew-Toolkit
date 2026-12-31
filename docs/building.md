@@ -115,6 +115,29 @@ when an asset is loaded): `build/dreamcast-cd/<game>/<game>.cdi`. The reference 
 the Debug configuration; the reference harness makes MonoGame deterministic (one Update per
 frame).
 
+## Debugging in the C# sources
+
+`DEBUG_LINES=1` (`make game GAME=sprites DEBUG_LINES=1`) builds a variant whose generated C says
+which C# line every statement comes from: IL2C writes `#line` directives from the PDBs'
+sequence points (`--debug=full`), mgrtlink keeps the points of the methods it copies from the
+mini BCL and the framework, and tools/translator/line_reset.py ends each method's reach, so C
+without source lines stays C. The variant has its own directories (`build/games/<game>/gen-lines`,
+`build/<platform>-lines/<game>`) and is built with `-g`.
+
+```
+make game GAME=sprites DEBUG_LINES=1
+MGRT_DATA=build/pc-lines/sprites/data gdb ./build/pc-lines/sprites/sprites
+(gdb) break Game1.cs:64      # then run, next, step (into framework/xna/...), bt
+```
+
+Locals have their C# names; IL2C's temporaries (`stack3_4__`) show too, and with the PC's `-O1`
+some are optimized out. On a console the same build turns an address (a crash report, a profile)
+into a C# line: the Xbox's log gives addresses that
+`llvm-dwarfdump --lookup=0x<address> build/xbox-lines/<game>/<game>.exe` looks up (not
+`addr2line`, which finds the function but no line in that file). Compiler messages of this
+variant point at the C# files as well, which is why it is not the default; the hand-written C
+overrides match both variants.
+
 ## Test hooks
 
 `MGRT_FRAMES=n` quits after n frames, `MGRT_SCREENSHOT=file.png` saves the last of them (PC).
@@ -356,6 +379,12 @@ WSL interop must be registered to start Windows programs from WSL. With `systemd
 restart WSL.
 
 ## What was checked
+
+`DEBUG_LINES=1` (2026-12-31): sprites on the PC stops at a breakpoint on `Game1.cs:64` in gdb,
+`next` goes through the C# lines, `step` enters `framework/xna/MonoGame/Vector2.cs`, and the
+backtrace names C# files; its frame 10 and the platformer's compare as the normal builds do,
+whose generated C is unchanged. The Xbox build's `Game1.Draw` address resolves to `Game1.cs`
+line 60. Not run on a console or in an emulator.
 
 SDL2 and the web (2026-12-11): `make test PLATFORM=sdl2` passes on the host (WSLg, Mesa), and
 `make web-test` passes in headless Firefox 162: mathtest, savetest (two starts of the page, the
